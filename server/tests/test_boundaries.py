@@ -44,6 +44,13 @@ class Boundaries(unittest.IsolatedAsyncioTestCase):
         response.raise_for_status()
         self.sid = response.json()['session']['id']
 
+    async def test_normal_user_cannot_manage_prompts(self):
+        self.assertEqual((await self.owner.get('/api/admin/prompts')).status_code, 403)
+        settings = await self.owner.get('/api/settings')
+        self.assertEqual(settings.status_code, 200)
+        self.assertNotIn('prompts', settings.json())
+        self.assertEqual((await self.owner.put('/api/settings', json={'default_model': 'bad'})).status_code, 403)
+
     async def test_stream_and_stop_require_run_owner(self):
         rid, state = main._new_run(self.sid, self.owner_id, 'fixture')
         main._append(state, 'content', 'fixture')

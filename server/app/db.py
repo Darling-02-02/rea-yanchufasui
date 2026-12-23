@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash TEXT NOT NULL,
   salt TEXT NOT NULL,
   balance REAL NOT NULL DEFAULT 10.0,
+  is_admin INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS auth_sessions (
@@ -182,11 +183,11 @@ def verify_password(password: str, salt: str, expected: str) -> bool:
     return secrets.compare_digest(hash_password(password, salt), expected)
 
 
-def create_user(conn: sqlite3.Connection, email: str, name: str, password: str) -> sqlite3.Row:
+def create_user(conn: sqlite3.Connection, email: str, name: str, password: str, is_admin: bool = False) -> sqlite3.Row:
     salt = secrets.token_hex(16)
     cur = conn.execute(
-        "INSERT INTO users(email, name, password_hash, salt, balance, created_at) VALUES(?,?,?,?,?,?)",
-        (email.lower(), name, hash_password(password, salt), salt, 10.0, now()),
+        "INSERT INTO users(email, name, password_hash, salt, balance, is_admin, created_at) VALUES(?,?,?,?,?,?,?)",
+        (email.lower(), name, hash_password(password, salt), salt, 10.0, 1 if is_admin else 0, now()),
     )
     conn.commit()
     return conn.execute("SELECT * FROM users WHERE id=?", (cur.lastrowid,)).fetchone()
@@ -211,7 +212,16 @@ def init_db() -> None:
     config.UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
     conn = connect()
     conn.executescript(SCHEMA)
-    # demo user
+    # Additive migration for existing local databases.
+    columns = {r["name"] for r in conn.execute("PRAGMA table_info(users)").fetchall()}
+    if "is_admin" not in columns:
+        conn.execute("ALTER TABLE users ADD COLUMN is_admin INTEGER NOT NULL DEFAULT 0")
+        conn.commit()
+    # Promote only the explicitly configured account. Never promote the demo identity.
+    if config.ADMIN_EMAIL and config.ADMIN_EMAIL != "demo@local":
+        conn.execute("UPDATE users SET is_admin=CASE WHEN email=? THEN 1 ELSE is_admin END WHERE email=?", (config.ADMIN_EMAIL, config.ADMIN_EMAIL))
+        conn.commit()
+    # Demo identity is never promoted. The bootstrap administrator must be configured explicitly.
     if not conn.execute("SELECT 1 FROM users WHERE email='demo@local'").fetchone():
         user = create_user(conn, "demo@local", "灵敏度加满", "ycfs123456")
         # replace default seed ledger

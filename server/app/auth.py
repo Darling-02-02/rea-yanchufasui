@@ -44,11 +44,18 @@ def current_user(request: Request):
     return user
 
 
+def require_admin(user):
+    if not user["is_admin"]:
+        raise HTTPException(status_code=403, detail="仅管理员可访问")
+    return user
+
+
 def public_user(user) -> dict:
     return {
         "id": user["id"],
         "email": user["email"],
         "name": user["name"],
         "balance": round(float(user["balance"]), 4),
+        "is_admin": bool(user["is_admin"]),
         "created_at": user["created_at"],
     }

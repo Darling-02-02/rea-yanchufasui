@@ -29,6 +29,7 @@ export default function SettingsView({ user, models, settings, prompts, onRefres
     pubmed_email: settings.pubmed_email || "",
   });
   const [system, setSystem] = useState<SystemInfo | null>(null);
+  const isAdmin = !!user?.is_admin;
   const [activePromptId, setActivePromptId] = useState<number | null>(prompts[0]?.id ?? null);
   const [promptDraft, setPromptDraft] = useState({ label: "", body: "" });
   const [newPrompt, setNewPrompt] = useState({ scene: "chat", key: "", label: "", body: "" });
@@ -111,21 +112,22 @@ export default function SettingsView({ user, models, settings, prompts, onRefres
           <button className="btn sm" onClick={onRefreshUser}>刷新账号</button>
 
           <h3 style={{ marginTop: 18 }}>模型与 PubMed</h3>
+          {!isAdmin && <p className="small muted">普通账号仅查看此处；管理员设置需要在启动后端前配置 YCFS_ADMIN_EMAIL。</p>}
           <label>默认模型
-            <select value={form.default_model} onChange={(e) => setForm({ ...form, default_model: e.target.value })}>
+            <select disabled={!isAdmin} value={form.default_model} onChange={(e) => setForm({ ...form, default_model: e.target.value })}>
               {models.map((m) => <option key={m.id} value={m.id}>{m.label || m.id}</option>)}
             </select>
           </label>
           <label>默认算力
-            <select value={form.default_compute} onChange={(e) => setForm({ ...form, default_compute: e.target.value })}>
+            <select disabled={!isAdmin} value={form.default_compute} onChange={(e) => setForm({ ...form, default_compute: e.target.value })}>
               <option value="local">local · 本机 Python/R</option>
               <option value="venv">venv · 本机 venv</option>
             </select>
           </label>
           <label>PubMed 联系邮箱（NCBI E-utilities）
-            <input value={form.pubmed_email} onChange={(e) => setForm({ ...form, pubmed_email: e.target.value })} placeholder="you@example.com" />
+            <input disabled={!isAdmin} value={form.pubmed_email} onChange={(e) => setForm({ ...form, pubmed_email: e.target.value })} placeholder="you@example.com" />
           </label>
-          <button className="btn primary" onClick={saveSettings}>保存设置</button>
+          {isAdmin && <button className="btn primary" onClick={saveSettings}>保存设置</button>}
         </div>
 
         <div className="card">
@@ -153,7 +155,8 @@ export default function SettingsView({ user, models, settings, prompts, onRefres
           <h3 style={{ margin: 0 }}>系统提示词</h3>
           <span className="muted small">场景：chat（对话）/ auto（自动执行）</span>
         </div>
-        <div className="prompt-layout">
+        {!isAdmin && <div className="banner">系统提示词仅管理员可查看和修改。当前账号是普通用户。</div>}
+        <div className="prompt-layout" hidden={!isAdmin}>
           <div className="prompt-list">
             {prompts.map((p) => (
               <button key={p.id} className={"prompt-item" + (p.id === activePromptId ? " active" : "")} onClick={() => { setActivePromptId(p.id); setPromptDraft({ label: p.label, body: p.body }); }}>
@@ -174,6 +177,7 @@ export default function SettingsView({ user, models, settings, prompts, onRefres
           </div>
         </div>
 
+        {isAdmin && <>
         <div className="divider" />
         <h3>新增提示词片段</h3>
         <div className="form-grid">
@@ -188,6 +192,7 @@ export default function SettingsView({ user, models, settings, prompts, onRefres
         </div>
         <label>正文<textarea rows={4} value={newPrompt.body} onChange={(e) => setNewPrompt({ ...newPrompt, body: e.target.value })} /></label>
         <button className="btn" onClick={addPrompt}>新增片段</button>
+        </>}
       </div>
     </div>
   );

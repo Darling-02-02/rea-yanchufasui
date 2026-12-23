@@ -13,6 +13,7 @@ MAGPIE_API_KEY = os.environ.get("MAGPIE_GATEWAY_KEY", "magpie")
 MAGPIE_MODEL = os.environ.get("MAGPIE_MODEL", "group/smart-split")
 PUBMED_EMAIL = os.environ.get("PUBMED_EMAIL", "ycfs-replica@example.com")
 PUBMED_TOOL = os.environ.get("PUBMED_TOOL", "ycfs-replica")
+ADMIN_EMAIL = os.environ.get("YCFS_ADMIN_EMAIL", "").strip().lower()
 
 APP_NAME = "YCFS Replica"
 APP_VERSION = "0.1.0"

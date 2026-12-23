@@ -253,7 +253,7 @@ def auth_logout(request: Request, response: Response, conn=Depends(get_conn)):
 # models / settings / prompts
 # --------------------------------------------------------------------------
 @app.get("/api/models")
-async def models(conn=Depends(get_conn)):
+async def models(user=Depends(auth.current_user), conn=Depends(get_conn)):
     ms = await llm.list_models()
     default = db.get_setting(conn, "default_model", config.MAGPIE_MODEL)
     return {"ok": True, "default": default, "models": ms, "computes": config.COMPUTES}
@@ -261,14 +261,17 @@ async def models(conn=Depends(get_conn)):
 
 @app.get("/api/settings")
 def get_settings(user=Depends(auth.current_user), conn=Depends(get_conn)):
-    prompts = conn.execute("SELECT id,scene,key,label,body,updated_at FROM prompts ORDER BY scene,id").fetchall()
-    return {
-        "ok": True,
-        "settings": {
+    settings = {
             "default_model": db.get_setting(conn, "default_model", config.MAGPIE_MODEL),
             "default_compute": db.get_setting(conn, "default_compute", "local"),
             "pubmed_email": db.get_setting(conn, "pubmed_email", config.PUBMED_EMAIL),
-        },
+        }
+    if not user["is_admin"]:
+        return {"ok": True, "settings": settings, "system": _system_info()}
+    prompts = conn.execute("SELECT id,scene,key,label,body,updated_at FROM prompts ORDER BY scene,id").fetchall()
+    return {
+        "ok": True,
+        "settings": settings,
         "prompts": [dict(p) for p in prompts],
         "system": _system_info(),
     }
@@ -276,6 +279,8 @@ def get_settings(user=Depends(auth.current_user), conn=Depends(get_conn)):
 
 @app.put("/api/settings")
 def put_settings(payload: dict = Body(...), user=Depends(auth.current_user), conn=Depends(get_conn)):
+    if not user["is_admin"]:
+        raise HTTPException(status_code=403, detail="仅管理员可修改全局设置")
     for k in ("default_model", "default_compute", "pubmed_email"):
         if k in payload and payload[k] is not None:
             db.set_setting(conn, k, str(payload[k]))
@@ -284,12 +289,14 @@ def put_settings(payload: dict = Body(...), user=Depends(auth.current_user), con
 
 @app.get("/api/admin/prompts")
 def list_prompts(user=Depends(auth.current_user), conn=Depends(get_conn)):
+    auth.require_admin(user)
     rows = conn.execute("SELECT id,scene,key,label,body,updated_at FROM prompts ORDER BY scene,id").fetchall()
     return {"ok": True, "prompts": [dict(r) for r in rows]}
 
 
 @app.post("/api/admin/prompts")
 def create_prompt(payload: dict = Body(...), user=Depends(auth.current_user), conn=Depends(get_conn)):
+    auth.require_admin(user)
     scene = str(payload.get("scene", "chat"))
     key = str(payload.get("key", "custom-" + secrets.token_hex(3)))
     label = str(payload.get("label", "自定义提示词"))
@@ -305,6 +312,7 @@ def create_prompt(payload: dict = Body(...), user=Depends(auth.current_user), co
 
 @app.put("/api/admin/prompts/{prompt_id}")
 def update_prompt(prompt_id: int, payload: dict = Body(...), user=Depends(auth.current_user), conn=Depends(get_conn)):
+    auth.require_admin(user)
     row = conn.execute("SELECT * FROM prompts WHERE id=?", (prompt_id,)).fetchone()
     if not row:
         raise HTTPException(status_code=404, detail="提示词不存在")

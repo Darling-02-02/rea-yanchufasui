@@ -3,6 +3,7 @@ export type User = {
   email: string;
   name: string;
   balance: number;
+  is_admin?: boolean;
   created_at?: string;
 };
 
