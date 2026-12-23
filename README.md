@@ -117,3 +117,4 @@ node tools/serve.mjs
 - [03 · 复刻工作台（MOCK）](03-复刻工作台/README.md)
 - [04 · 逆向摘录](04-逆向摘录/README.md)
 - [05 · 真实复刻系统（FastAPI + React）](05-真实复刻系统.md)
+- [06 · 外部 DSH 内核承载](06-外部DSH内核.md)
