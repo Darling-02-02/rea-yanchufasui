@@ -16,12 +16,37 @@
 | 证据 | REA Evidence ID、端点清单、运行时抓取、复现命令、置信度分级 | [`02-证据与复现/`](02-证据与复现/) |
 | 复刻 | 零依赖单文件工作台（场景 JSON + 面板渲染器 + MOCK 流式对话） | [`03-复刻工作台/`](03-复刻工作台/) |
 | 摘录 | 关键注释与常量的最小必要摘录（含规范） | [`04-逆向摘录/`](04-逆向摘录/) |
+| **真实复刻** | **FastAPI + React/TS/Vite + SQLite + Magpie + PubMed** | [`05-真实复刻系统.md`](05-真实复刻系统.md) / [`server/`](server/) / [`web/`](web/) |
 
 **先看这个**：[`01-逆向结论/00-REA逆向总报告.md`](01-逆向结论/00-REA逆向总报告.md)
 
 ---
 
-## 二、怎么跑复刻工作台
+## 二、怎么跑
+
+### A. 真实复刻系统（FastAPI + React，推荐）
+
+```powershell
+# 1) 启动后端（同时托管 web/dist）
+cd server
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+
+# 2) 浏览器打开
+http://127.0.0.1:8000/
+```
+
+前端开发模式：
+
+```powershell
+cd web
+npm install
+npm run dev   # http://127.0.0.1:5173/ ，/api 代理到 8000
+```
+
+要求：本机 Magpie 网关可达（默认 `http://127.0.0.1:3425/v1`）、Python 3.10+、Node 18+（仅构建/开发）。
+详见 [`05-真实复刻系统.md`](05-真实复刻系统.md)。
+
+### B. MOCK 复刻工作台（零依赖）
 
 零依赖、不用 `npm install`：
 
@@ -89,5 +114,6 @@ node tools/serve.mjs
 - [总纲：一图看懂](00-总纲.md)
 - [01 · 逆向结论](01-逆向结论/README.md)
 - [02 · 证据与复现](02-证据与复现/README.md)
-- [03 · 复刻工作台](03-复刻工作台/README.md)
+- [03 · 复刻工作台（MOCK）](03-复刻工作台/README.md)
 - [04 · 逆向摘录](04-逆向摘录/README.md)
+- [05 · 真实复刻系统（FastAPI + React）](05-真实复刻系统.md)
