@@ -13,21 +13,25 @@ import ChatView from "./components/ChatView";
 import SkillsView from "./components/SkillsView";
 import EnvsView from "./components/EnvsView";
 import CoderView from "./components/CoderView";
+import FilesView from "./components/FilesView";
 import LiteratureView from "./components/LiteratureView";
 import TasksView from "./components/TasksView";
 import BitView from "./components/BitView";
+import MoreView from "./components/MoreView";
 import SettingsView from "./components/SettingsView";
 
-export type ViewId = "chat" | "skills" | "envs" | "coder" | "literature" | "tasks" | "bit" | "settings";
+export type ViewId = "chat" | "skills" | "envs" | "coder" | "files" | "literature" | "tasks" | "bit" | "more" | "settings";
 
 const NAV: { id: ViewId; label: string; icon: string }[] = [
   { id: "chat", label: "言出法随", icon: "◈" },
   { id: "skills", label: "技能", icon: "✦" },
   { id: "envs", label: "环境", icon: "▤" },
   { id: "coder", label: "代码者", icon: "⌘" },
+  { id: "files", label: "文件", icon: "▢" },
   { id: "literature", label: "文献速递", icon: "▦" },
   { id: "tasks", label: "任务", icon: "◷" },
   { id: "bit", label: "Biomamba_bit", icon: "◉" },
+  { id: "more", label: "更多", icon: "⋯" },
   { id: "settings", label: "设置", icon: "⚙" },
 ];
 
@@ -262,9 +266,11 @@ export default function App() {
         )}
         {view === "envs" && <EnvsView notify={notify} />}
         {view === "coder" && <CoderView session={currentSession} notify={notify} onRefreshUser={refreshUser} />}
+        {view === "files" && <FilesView session={currentSession} notify={notify} />}
         {view === "literature" && <LiteratureView notify={notify} onSendToChat={sendToChat} />}
         {view === "tasks" && <TasksView notify={notify} />}
         {view === "bit" && <BitView user={user} onRefreshUser={refreshUser} notify={notify} />}
+        {view === "more" && <MoreView notify={notify} />}
         {view === "settings" && (
           <SettingsView
             user={user}

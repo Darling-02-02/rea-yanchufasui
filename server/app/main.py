@@ -15,7 +15,7 @@ from typing import Any
 
 from fastapi import Body, Depends, FastAPI, File, HTTPException, Query, Request, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import auth, config, db, llm, pubmed, sandbox
@@ -864,6 +864,18 @@ def list_files(session_id: str = "", user=Depends(auth.current_user), conn=Depen
         return {"ok": True, "files": files, "cwd": str(ws)}
     rows = conn.execute("SELECT * FROM files WHERE user_id=? ORDER BY created_at DESC LIMIT 100", (user["id"],)).fetchall()
     return {"ok": True, "files": [dict(r) for r in rows]}
+
+
+@app.get("/api/files/download")
+def download_file(session_id: str = Query(...), path: str = Query(...), user=Depends(auth.current_user), conn=Depends(get_conn)):
+    _get_session(conn, session_id, user["id"])
+    ws = _workspace(session_id).resolve()
+    target = (ws / path).resolve()
+    if ws != target and ws not in target.parents:
+        raise HTTPException(status_code=400, detail="非法路径")
+    if not target.is_file():
+        raise HTTPException(status_code=404, detail="文件不存在")
+    return FileResponse(str(target), filename=target.name)
 
 
 @app.post("/api/files/upload")
