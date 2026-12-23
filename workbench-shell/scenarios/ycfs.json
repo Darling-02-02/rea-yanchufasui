@@ -1,0 +1,28 @@
+{
+  "id": "ycfs",
+  "name": "YCFS",
+  "description": "Fused workbench scene hosting the real replica web. The isolated external DSH kernel is available in the built-in DSH tab.",
+  "layout": "grid",
+  "theme": "dark",
+  "cols": 4,
+  "fitRows": true,
+  "panels": [
+    {
+      "id": "ycfs-web",
+      "title": "YCFS replica web",
+      "sub": "FastAPI + React / Magpie / PubMed",
+      "type": "embed",
+      "url": "http://127.0.0.1:8000/",
+      "userAgent": "chrome",
+      "allowPopups": false,
+      "embedToggle": true,
+      "failHint": "Start the replica backend first: run start.ps1 in the repo root (127.0.0.1:8000).",
+      "offHint": "Replica web detached. Click embed to restore it.",
+      "col": 1,
+      "row": 1,
+      "w": 4,
+      "h": 12
+    }
+  ],
+  "first": false
+}
