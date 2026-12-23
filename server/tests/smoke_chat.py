@@ -1,63 +1,75 @@
+import argparse
 import asyncio
 import json
-import argparse
 
 import httpx
 
-BASE = "http://127.0.0.1:8000"
+
+def require(condition, message):
+    if not condition:
+        raise RuntimeError(message)
 
 
-async def main(check_execution: bool):
-    async with httpx.AsyncClient(base_url=BASE, timeout=60.0) as c:
-        r = await c.post("/api/auth/demo")
-        print("auth", r.status_code, r.json().get("user", {}).get("name"))
-        r = await c.post("/api/sessions", json={"title": "smoke"})
-        sid = r.json()["session"]["id"]
-        print("session", sid)
-        r = await c.post("/api/chat", json={"session_id": sid, "message": "请用一句话解释什么是 RNA-seq。", "model": "group/smart-split"})
-        print("chat", r.status_code, r.json())
-        if r.status_code != 200:
-            print(r.text)
-            return
-        run_id = r.json()["run_id"]
+async def main(base_url, model, check_execution):
+    async with httpx.AsyncClient(base_url=base_url, timeout=90.0) as client:
+        async def request(method, path, **kwargs):
+            response = await client.request(method, path, **kwargs)
+            response.raise_for_status()
+            return response.json()
+
+        await request('GET', '/api/health')
+        await request('POST', '/api/auth/demo')
+        session = await request('POST', '/api/sessions', json={'title': 'Live integration smoke', 'model': model})
+        sid = session['session']['id']
+        run = await request('POST', '/api/chat', json={
+            'session_id': sid, 'message': 'Reply with one short sentence: what is a table?',
+        })
         events = []
-        async with c.stream("GET", "/api/stream", params={"run_id": run_id, "start": 0}) as s:
-            async for line in s.aiter_lines():
-                if not line.startswith("data:"):
-                    continue
-                ev = json.loads(line[5:].strip())
-                events.append(ev)
-                if ev["type"] in ("done", "error"):
-                    print("event", ev["type"], str(ev["data"])[:300])
-                if ev["type"] == "done":
-                    break
-        content = "".join(e["data"] for e in events if e["type"] == "content")
-        thinking = "".join(e["data"] for e in events if e["type"] == "thinking")
-        print("content:", content[:400])
-        print("thinking_len:", len(thinking), "content_len:", len(content))
-        st = await c.get("/api/chat/state", params={"session_id": sid})
-        msgs = st.json()["messages"]
-        print("db msg roles:", [m["role"] for m in msgs], "last content len:", len(msgs[-1]["content"]))
-        # PubMed
-        r = await c.post("/api/literature/projects", json={"name": "single-cell spatial", "keywords": ["single-cell", "spatial transcriptomics"], "count": 2, "years": "2023-2026", "mode": "略读"}, timeout=60)
-        print("pubmed", r.status_code)
-        if r.status_code == 200:
-            j = r.json()
-            print("reports", len(j["reports"]), "first:", j["reports"][0]["title"][:120], "pmid", j["reports"][0]["pmid"])
-        else:
-            print("pubmed err", r.text[:300])
+        async with asyncio.timeout(120):
+            async with client.stream('GET', '/api/stream', params={'run_id': run['run_id']}) as stream:
+                stream.raise_for_status()
+                require('text/event-stream' in stream.headers.get('content-type', ''), 'Not an SSE response')
+                async for line in stream.aiter_lines():
+                    if not line.startswith('data:'):
+                        continue
+                    event = json.loads(line[5:])
+                    require(event['type'] != 'error', 'Magpie stream reported an upstream error')
+                    require(event['seq'] == len(events) + 1, 'SSE sequence is not contiguous')
+                    events.append(event)
+                    if event['type'] == 'done':
+                        break
+        require(events and events[-1]['type'] == 'done', 'Missing terminal SSE event')
+        require(events[-1]['data']['status'] == 'done', 'Chat run did not complete')
+        content = ''.join(e['data'] for e in events if e['type'] == 'content')
+        require(bool(content.strip()), 'Magpie returned no visible content')
+        persisted = await request('GET', f'/api/sessions/{sid}')
+        require(persisted['messages'][-1]['content'] == content, 'Persisted reply differs from SSE')
+        print(f'Magpie: PASS ({len(events)} SSE events, {len(content)} characters persisted)')
+
+        expected_pmid = '36928016'
+        project = await request('POST', '/api/literature/projects', json={
+            'name': 'PubMed integration smoke', 'keywords': [f'{expected_pmid}[PMID]'], 'count': 1,
+        })
+        reports = project['reports']
+        require(len(reports) == 1 and reports[0]['pmid'] == expected_pmid, 'PubMed fixed-ID control did not match')
+        require(bool(reports[0]['title'].strip()), 'PubMed title missing')
+        saved = await request('GET', f"/api/literature/reports/{reports[0]['id']}")
+        require(saved['report']['pmid'] == expected_pmid, 'PubMed report was not persisted')
+        print(f'PubMed: PASS (PMID {expected_pmid} persisted)')
+
         if check_execution:
-            r = await c.post("/api/coder/run", json={"session_id": sid, "language": "python", "code": "print(2+2)"})
-            r.raise_for_status()
-            assert r.json()['stdout'].strip() == '4'
-            print('coder: OK')
-        r = await c.get("/api/tasks")
-        print("tasks", len(r.json().get("tasks", [])))
-        r = await c.get("/api/bit")
-        print("balance", r.json().get("balance"))
+            code = await request('POST', '/api/coder/run', json={'session_id': sid, 'language': 'python', 'code': 'print(2 + 2)'})
+            require(code['ok'] and code['stdout'].strip() == '4', 'Local Python smoke failed')
+            print('Local Python: PASS')
+        await request('GET', '/api/tasks')
+        await request('GET', '/api/bit')
+        print('Tasks and ledger: PASS')
 
 
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description='Live integration checks; creates demo records and makes external requests.')
+    parser.add_argument('--base-url', default='http://127.0.0.1:8000')
+    parser.add_argument('--model', default=None, help='Override the server default Magpie model')
     parser.add_argument('--check-execution', action='store_true')
-    asyncio.run(main(parser.parse_args().check_execution))
+    args = parser.parse_args()
+    asyncio.run(main(args.base_url, args.model, args.check_execution))
