@@ -1,11 +1,6 @@
 node_modules/
 web/node_modules/
 server/data/
-dsh-external/
-workbench-shell/data/
-workbench-shell/captures/
-workbench-shell/node_modules/
-round-*.mjs
 __pycache__/
 *.pyc
 .venv/
