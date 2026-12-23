@@ -1,0 +1,13 @@
+{
+  "id": "coder",
+  "name": "代码者",
+  "icon": "⌘",
+  "description": "编辑器 + Notebook 单元运行 + 复验",
+  "cols": 12,
+  "rows": 12,
+  "trace": "01-逆向结论/03-Agent工作台内核.md",
+  "panels": [
+    { "id": "coder-editor", "title": "代码编辑器", "type": "coder", "col": 1, "row": 1, "w": 7, "h": 12, "sub": "CodeMirror 模拟 · R/Python/Bash/JS", "trace": "01-逆向结论/03-Agent工作台内核.md" },
+    { "id": "coder-notebook", "title": "Notebook", "type": "notebook", "col": 8, "row": 1, "w": 5, "h": 12, "sub": "cell-run · replay", "trace": "01-逆向结论/03-Agent工作台内核.md" }
+  ]
+}

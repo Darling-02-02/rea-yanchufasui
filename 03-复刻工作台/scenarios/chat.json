@@ -1,0 +1,13 @@
+{
+  "id": "chat",
+  "name": "言出法随",
+  "icon": "◈",
+  "description": "会话、模型/算力/技能/自动执行、tick + SSE 模拟",
+  "cols": 12,
+  "rows": 12,
+  "trace": "01-逆向结论/02-前后端契约.md",
+  "panels": [
+    { "id": "chat-sessions", "title": "会话", "type": "session-list", "col": 1, "row": 1, "w": 2, "h": 12, "sub": "会话列表", "trace": "01-逆向结论/02-前后端契约.md" },
+    { "id": "chat-main", "title": "言出法随 · 对话", "type": "chat", "col": 3, "row": 1, "w": 10, "h": 12, "sub": "POST /api/chat tick + GET /api/stream SSE（MOCK）", "trace": "01-逆向结论/02-前后端契约.md" }
+  ]
+}

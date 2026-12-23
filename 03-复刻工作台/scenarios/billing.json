@@ -1,0 +1,13 @@
+{
+  "id": "billing",
+  "name": "Biomamba_bit",
+  "icon": "◉",
+  "description": "余额、消费分类与账单流水",
+  "cols": 12,
+  "rows": 12,
+  "trace": "01-逆向结论/05-计费与运营.md",
+  "panels": [
+    { "id": "bit-balance", "title": "余额", "type": "bit", "col": 1, "row": 1, "w": 4, "h": 12, "sub": "10.00 bit", "trace": "01-逆向结论/05-计费与运营.md" },
+    { "id": "bit-usage", "title": "用量与账单", "type": "bit-usage", "col": 5, "row": 1, "w": 8, "h": 12, "sub": "模型 / 算力 / 存储 / 内容", "trace": "01-逆向结论/05-计费与运营.md" }
+  ]
+}

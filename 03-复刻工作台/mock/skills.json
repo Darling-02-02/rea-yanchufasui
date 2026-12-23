@@ -1,0 +1,37 @@
+{
+  "mock": true,
+  "note": "总数 2436 为运行时实测；下列条目为演示抽样，不代表原站完整技能库",
+  "total": 2436,
+  "pageSize": 10,
+  "categories": [
+    { "name": "基因组与变异", "count": 354 },
+    { "name": "实验流程与自动化", "count": 305 },
+    { "name": "临床与医学", "count": 233 },
+    { "name": "通用科研工具", "count": 225 },
+    { "name": "数据与数据库", "count": 202 },
+    { "name": "表观遗传与多组学", "count": 170 },
+    { "name": "单细胞与空间", "count": 138 },
+    { "name": "药物发现与化学信息", "count": 128 },
+    { "name": "序列与进化", "count": 116 },
+    { "name": "可视化与报告", "count": 115 },
+    { "name": "转录组与表达", "count": 108 },
+    { "name": "蛋白质与结构", "count": 96 },
+    { "name": "文献检索与学术写作", "count": 74 },
+    { "name": "统计与机器学习", "count": 74 },
+    { "name": "科研人物与思想", "count": 55 },
+    { "name": "微生物与宏基因组", "count": 42 },
+    { "name": "文件与数据", "count": 1 }
+  ],
+  "skills": [
+    { "id": "13c-metabolic-flux", "name": "13c-metabolic-flux", "category": "表观遗传与多组学", "author": "内置", "builtin": true, "price": 0, "tags": ["13c", "metabolic", "multi-omics"], "desc": "Estimates intracellular metabolic fluxes from steady-state isotope labelling data.", "body": "# 13c-metabolic-flux\n\n从稳态同位素标记数据估计细胞内代谢通量。\n\n## 输入\n- 标记模式矩阵\n- 代谢网络模型\n\n## 输出\n- 通量分布\n- 置信区间\n- 可视化报告" },
+    { "id": "bulk-rna-seq-deseq2", "name": "bulk-rna-seq-deseq2", "category": "转录组与表达", "author": "Biomamba", "builtin": true, "price": 0, "tags": ["RNA-seq", "DESeq2"], "desc": "Bulk RNA-seq 从质控、比对、定量到 DESeq2 差异分析的标准流程。", "body": "# bulk-rna-seq-deseq2\n\n1. fastp / FastQC\n2. HISAT2 / STAR 比对\n3. featureCounts 定量\n4. DESeq2 差异分析\n5. GO/KEGG/GSEA 富集" },
+    { "id": "scrna-qc-cluster", "name": "scrna-qc-cluster", "category": "单细胞与空间", "author": "Biomamba", "builtin": true, "price": 0, "tags": ["scanpy", "Seurat", "UMAP"], "desc": "单细胞质控、归一化、高变基因、PCA、邻接图、聚类与 UMAP 注释。", "body": "# scrna-qc-cluster\n\n支持 scanpy 与 Seurat 两套实现，输出 QC 图、聚类图、Marker 表。" },
+    { "id": "genome-assembly-annotation", "name": "genome-assembly-annotation", "category": "基因组与变异", "author": "Biomamba", "builtin": true, "price": 12, "tags": ["组装", "注释", "BUSCO"], "desc": "二代/三代基因组 de novo 组装、QUAST/BUSCO 评估、重复序列与基因注释。", "body": "# genome-assembly-annotation\n\nSPAdes / MEGAHIT → QUAST → BUSCO → RepeatModeler → MAKER → InterProScan" },
+    { "id": "variant-calling-gatk", "name": "variant-calling-gatk", "category": "基因组与变异", "author": "社区作者A", "builtin": false, "price": 8, "tags": ["GATK", "SNP", "InDel"], "desc": "GATK Best Practices：比对、标记重复、HaplotypeCaller、过滤与 VCF 统计。", "body": "# variant-calling-gatk\n\nBWA-MEM → Samtools → Picard MarkDuplicates → GATK HaplotypeCaller → VQSR / hard filter" },
+    { "id": "wgcna-network", "name": "wgcna-network", "category": "转录组与表达", "author": "社区作者B", "builtin": false, "price": 6, "tags": ["WGCNA", "共表达"], "desc": "加权基因共表达网络构建、模块识别、hub 基因筛选与可视化。", "body": "# wgcna-network\n\n软阈值选择 → 邻接矩阵 → 模块划分 → 模块-性状关联 → hub 基因导出" },
+    { "id": "alpha-fold-structure", "name": "protein-structure-check", "category": "蛋白质与结构", "author": "社区作者C", "builtin": false, "price": 5, "tags": ["蛋白结构", "pLDDT"], "desc": "蛋白结构预测结果质控：pLDDT、PAE、结构域与可视化。", "body": "# protein-structure-check\n\n检查 pLDDT/PAE，读取结构域，输出 PyMOL 脚本与图。" },
+    { "id": "literature-evidence-check", "name": "literature-evidence-check", "category": "文献检索与学术写作", "author": "内置", "builtin": true, "price": 0, "tags": ["文献", "证据核对"], "desc": "对照原文核对结论与图表证据，标注摘要级证据边界。", "body": "# literature-evidence-check\n\n题录核对 → 图表与图注 → 样本与分组 → 结论边界 → 引用回溯" },
+    { "id": "menthol-docking", "name": "molecular-docking", "category": "药物发现与化学信息", "author": "社区作者D", "builtin": false, "price": 10, "tags": ["分子对接", "AutoDock"], "desc": "配体准备、受体准备、对接盒子、打分与相互作用分析。", "body": "# molecular-docking\n\nOpenBabel / AutoDock Vina / PLIP / PyMOL" },
+    { "id": "metagenome-taxonomy", "name": "metagenome-taxonomy", "category": "微生物与宏基因组", "author": "社区作者E", "builtin": false, "price": 7, "tags": ["宏基因组", "物种注释"], "desc": "宏基因组质控、组装、物种与功能注释、多样性分析。", "body": "# metagenome-taxonomy\n\nfastp → MEGAHIT → Prodigal → Kraken2 / HUMAnN → 多样性" }
+  ]
+}

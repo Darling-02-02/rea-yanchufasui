@@ -1,0 +1,13 @@
+{
+  "id": "envs",
+  "name": "环境",
+  "icon": "▤",
+  "description": "基础环境 + 对话私有层、11 个 conda 环境与模板",
+  "cols": 12,
+  "rows": 12,
+  "trace": "01-逆向结论/03-Agent工作台内核.md",
+  "panels": [
+    { "id": "envs-base", "title": "基础环境", "type": "envs", "col": 1, "row": 1, "w": 7, "h": 12, "sub": "系统 / conda / 模板", "trace": "01-逆向结论/03-Agent工作台内核.md" },
+    { "id": "envs-new", "title": "新建环境", "type": "env-new", "col": 8, "row": 1, "w": 5, "h": 12, "sub": "YAML · 模板 · 上传", "trace": "01-逆向结论/03-Agent工作台内核.md" }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "mock": true,
+  "note": "演示会话数据，不代表真实账号内容",
+  "sessions": [
+    {
+      "id": "s-001",
+      "title": "转录组差异分析流程",
+      "updated": "今天 10:21",
+      "messages": [
+        { "role": "user", "content": "帮我看一下这批 RNA-seq 数据怎么做差异分析，先给一个流程。" },
+        { "role": "assistant", "model": "deepseek-v4.1-flash", "thinking": "用户要的是标准 bulk RNA-seq 流程。需要覆盖质控、比对、定量、差异分析和富集，并提醒样本量与批次。", "content": "建议按这条主线：\n\n1. fastp + FastQC 质控\n2. HISAT2 / STAR 比对\n3. featureCounts 定量\n4. DESeq2 差异分析\n5. clusterProfiler 做 GO/KEGG 富集\n\n如果样本量较小，建议把 batch 和协变量提前告诉我。" }
+      ]
+    },
+    {
+      "id": "s-002",
+      "title": "单细胞聚类参数选择",
+      "updated": "昨天 18:42",
+      "messages": [
+        { "role": "user", "content": "scanpy 聚类 resolution 怎么选？" },
+        { "role": "assistant", "model": "deepseek-v4.1-flash", "thinking": "需要解释 resolution 与 cluster 数量的关系，并建议多分辨率比较与 marker 验证。", "content": "先固定 PCA/邻居图，再在 0.2～1.2 之间扫多个 resolution，结合 marker 基因和 silhouette 选择，而不是只看 cluster 数。" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "target": "https://www.biomamba.cn/YCFS",
+  "app_base": "/YCFS_APP/",
+  "site_version": "Test V23.21",
+  "captured_at": "2026-12",
+  "tools": {
+    "browser": "ego-lite (Windows Chrome 158 UA)",
+    "rea": "rea-cli 6.8.0"
+  },
+  "public_js": {
+    "evidence_id": "ev_16cc800dd0a13cd011de78e0c421612fb106a438bddb50209975161fb9f59ea6",
+    "summary_evidence_id": "ev_7b57f10cc5082cdb57244bb7ae86283e8b8f4292a040c639fd7c5ffac63ddf2a",
+    "files": 8,
+    "text_bytes": 103063,
+    "ast_nodes": 14131,
+    "findings": 33,
+    "parse_failures": 0,
+    "semantic_unknowns": 3297,
+    "local_evidence": "rea-YCFS/evidence-js.json"
+  },
+  "authenticated_js": {
+    "evidence_id": "ev_1e78e22745d142451d9bcf93692370e89efba381526b0796d6f5b104740bafbd",
+    "summary_evidence_id": "ev_7c8984a4a3fdf39276c32f002ad4d3b0df24caf2d593344d66ff186295ebf704",
+    "files": 52,
+    "text_bytes": 3329658,
+    "ast_nodes": 359523,
+    "findings": 585,
+    "parse_failures": 0,
+    "semantic_nodes_limit": 100000,
+    "semantic_nodes_per_file_limit": 20000,
+    "semantic_unknowns": 45883,
+    "truncated": true,
+    "local_evidence": "rea-YCFS/evidence-auth-js.json"
+  },
+  "endpoints_extracted": 106,
+  "runtime_observations": {
+    "skills_total": 2436,
+    "skills_pages": 244,
+    "skills_per_page": 10,
+    "conda_envs": 11,
+    "default_model": "deepseek-v4.1-flash",
+    "balance_bit": 10.0
+  }
+}

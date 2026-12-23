@@ -1,0 +1,10 @@
+{
+  "mock": true,
+  "note": "演示任务数据",
+  "tasks": [
+    { "id": "T-1024", "name": "差异表达分析", "status": "成功", "started": "2026-12-21 10:02", "duration": "3m 12s", "env": "rnaseq", "log": "[10:02:01] loading counts\n[10:02:14] DESeq2 run\n[10:03:20] 1,842 DEGs\n[10:05:13] done" },
+    { "id": "T-1025", "name": "单细胞聚类", "status": "运行中", "started": "2026-12-21 10:31", "duration": "1m 08s", "env": "scRNA", "log": "[10:31:02] normalize_total\n[10:31:20] log1p\n[10:31:32] PCA\n[10:31:45] neighbors\n[10:32:10] leiden ..." },
+    { "id": "T-1026", "name": "文献速递订阅", "status": "待执行", "started": "2026-12-22 08:00", "duration": "—", "env": "—", "log": "等待 2026-12-22 08:00 触发" },
+    { "id": "T-1027", "name": "分子对接", "status": "失败", "started": "2026-12-20 16:12", "duration": "12s", "env": "protein", "log": "[16:12:03] prepare receptor\n[16:12:15] error: missing box center" }
+  ]
+}

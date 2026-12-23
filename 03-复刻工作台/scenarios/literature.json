@@ -1,0 +1,13 @@
+{
+  "id": "literature",
+  "name": "文献速递",
+  "icon": "▦",
+  "description": "检索项目、精读/略读、报告与前沿订阅",
+  "cols": 12,
+  "rows": 12,
+  "trace": "01-逆向结论/03-Agent工作台内核.md",
+  "panels": [
+    { "id": "lit-search", "title": "检索项目", "type": "lit", "col": 1, "row": 1, "w": 5, "h": 12, "sub": "关键词 / 模式 / 篇数 / 年份", "trace": "01-逆向结论/03-Agent工作台内核.md" },
+    { "id": "lit-report", "title": "解读与报告", "type": "lit-report", "col": 6, "row": 1, "w": 7, "h": 12, "sub": "题录 · 方法 · 发现 · 证据边界", "trace": "01-逆向结论/03-Agent工作台内核.md" }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "mock": true,
+  "note": "11 个 conda 环境与模板类别来自运行时页面文本；环境大小为演示占位",
+  "base": "system",
+  "envs": [
+    { "id": "system", "name": "系统环境（服务器上已装的 R / Python）", "kind": "system", "langs": ["R", "Python"], "updated": "默认" },
+    { "id": "epigen", "name": "conda 环境 epigen", "kind": "conda", "langs": ["Python", "R"], "updated": "11-09 16:40" },
+    { "id": "genome", "name": "conda 环境 genome", "kind": "conda", "langs": ["Python"], "updated": "11-05 14:27" },
+    { "id": "metagenome", "name": "conda 环境 metagenome", "kind": "conda", "langs": ["Python"], "updated": "10-13 11:19" },
+    { "id": "ml", "name": "conda 环境 ml", "kind": "conda", "langs": ["Python"], "updated": "10-12 13:30" },
+    { "id": "mstest-tiny", "name": "conda 环境 mstest-tiny", "kind": "conda", "langs": ["Python"], "updated": "10-30 18:56" },
+    { "id": "protein", "name": "conda 环境 protein", "kind": "conda", "langs": ["Python"], "updated": "11-10 14:17" },
+    { "id": "rnaseq", "name": "conda 环境 rnaseq", "kind": "conda", "langs": ["Python", "R"], "updated": "10-16 18:11" },
+    { "id": "scRNA", "name": "conda 环境 scRNA", "kind": "conda", "langs": ["Python"], "updated": "09-30 19:59" },
+    { "id": "spatial", "name": "conda 环境 spatial", "kind": "conda", "langs": ["Python"], "updated": "10-08 20:59" },
+    { "id": "gene-enrichment", "name": "基因集富集分析 · gene-enrichment", "kind": "host-template", "langs": ["Python"], "updated": "12-02 17:48" },
+    { "id": "genome-intervals", "name": "基因组区间与信号轨迹 · genome-intervals", "kind": "host-template", "langs": ["Python"], "updated": "12-02 17:49" }
+  ],
+  "templates": [
+    "单细胞", "空转", "转录组", "基因组变异", "表观遗传", "微生物组",
+    "免疫组库", "蛋白结构", "机器学习", "分子对接", "基因集富集分析", "基因组区间与信号轨迹"
+  ],
+  "sampleYaml": "name: scrna\ndependencies:\n  - python=3.11\n  - scanpy\n  - anndata\n  - muon\n  - scvi-tools\n  - harmonypy\n  - bbknn\n  - scrublet\n  - leiden\n  - pip:\n      - scanpy\n"
+}

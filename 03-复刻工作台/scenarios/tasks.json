@@ -1,0 +1,13 @@
+{
+  "id": "tasks",
+  "name": "任务",
+  "icon": "◷",
+  "description": "执行历史、状态、实时输出、分析流程与定时任务",
+  "cols": 12,
+  "rows": 12,
+  "trace": "01-逆向结论/03-Agent工作台内核.md",
+  "panels": [
+    { "id": "tasks-list", "title": "执行历史", "type": "tasks", "col": 1, "row": 1, "w": 6, "h": 12, "sub": "1.5s 轮询模拟", "trace": "01-逆向结论/03-Agent工作台内核.md" },
+    { "id": "tasks-live", "title": "实时输出", "type": "task-live", "col": 7, "row": 1, "w": 6, "h": 12, "sub": "状态 / 日志 / 停止", "trace": "01-逆向结论/03-Agent工作台内核.md" }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "skills",
+  "name": "技能",
+  "icon": "✦",
+  "description": "2436 条技能库、分类、搜索、详情与挂载",
+  "cols": 12,
+  "rows": 12,
+  "trace": "01-逆向结论/03-Agent工作台内核.md",
+  "panels": [
+    { "id": "skills-list", "title": "技能库", "type": "skills", "col": 1, "row": 1, "w": 8, "h": 12, "sub": "共 2436 条 · MOCK 抽样", "trace": "01-逆向结论/03-Agent工作台内核.md" },
+    { "id": "skills-detail", "title": "技能详情", "type": "skill-detail", "col": 9, "row": 1, "w": 4, "h": 12, "sub": "SKILL.md", "trace": "01-逆向结论/03-Agent工作台内核.md" }
+  ]
+}

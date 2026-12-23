@@ -1,0 +1,29 @@
+{
+  "mock": true,
+  "note": "演示用文献报告数据；不代表真实检索结果",
+  "projects": [
+    { "id": "lit-1", "name": "单细胞空间转录组证据梳理", "keywords": ["single-cell", "spatial transcriptomics"], "mode": "精读", "count": 12, "years": "2023-2026", "status": "已完成", "updated": "2026-12-18" },
+    { "id": "lit-2", "name": "肿瘤免疫微环境", "keywords": ["tumor microenvironment", "immune"], "mode": "略读", "count": 20, "years": "2022-2026", "status": "运行中", "updated": "2026-12-20" }
+  ],
+  "reports": [
+    {
+      "id": "rep-1",
+      "title": "Single-cell and spatial transcriptomics in tumor microenvironment",
+      "journal": "Demo Journal",
+      "year": 2025,
+      "mode": "精读",
+      "question": "单细胞与空间转录组如何互补解析肿瘤微环境？",
+      "methods": "scRNA-seq + spatial transcriptomics + 多重免疫荧光验证",
+      "findings": [
+        "空间位置信息补足了单细胞解离丢失的组织结构。",
+        "配体-受体共定位分析支持细胞间通讯假设。",
+        "样本量有限，结论边界应限制在摘要与图表公开信息。"
+      ],
+      "boundary": "仅取得摘要与图注时，不能外推机制结论。",
+      "figures": ["Fig.1 研究设计", "Fig.2 空间聚类", "Fig.3 配体受体共定位"]
+    }
+  ],
+  "subscriptions": [
+    { "id": "sub-1", "name": "肿瘤免疫微环境前沿", "freq": "每周", "next": "2026-12-27" }
+  ]
+}

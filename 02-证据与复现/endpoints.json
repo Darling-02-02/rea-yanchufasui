@@ -1,0 +1,734 @@
+{
+  "endpoints": [
+    {
+      "endpoint": "/api/acceleration",
+      "files": [
+        "accelerated-download.7be6f472.js"
+      ]
+    },
+    {
+      "endpoint": "/api/acceleration-selection",
+      "files": [
+        "accelerated-download.7be6f472.js"
+      ]
+    },
+    {
+      "endpoint": "/api/account-usage",
+      "files": [
+        "account.a7180608.js"
+      ]
+    },
+    {
+      "endpoint": "/api/account/forum-reply-mail",
+      "files": [
+        "account-notices.7f3224f8.js"
+      ]
+    },
+    {
+      "endpoint": "/api/account/notices",
+      "files": [
+        "account-notices.7f3224f8.js"
+      ]
+    },
+    {
+      "endpoint": "/api/admin",
+      "files": [
+        "admin.f7d2bd35.js"
+      ]
+    },
+    {
+      "endpoint": "/api/admin/compute-load",
+      "files": [
+        "compute-load.cfb55c3d.js"
+      ]
+    },
+    {
+      "endpoint": "/api/admin/compute-nodes",
+      "files": [
+        "compute-nodes.5e03ca61.js"
+      ]
+    },
+    {
+      "endpoint": "/api/admin/prompt",
+      "files": [
+        "admin.f7d2bd35.js"
+      ]
+    },
+    {
+      "endpoint": "/api/admin/teams",
+      "files": [
+        "admin.f7d2bd35.js"
+      ]
+    },
+    {
+      "endpoint": "/api/admin/teams?ns=admin",
+      "files": [
+        "admin.f7d2bd35.js"
+      ]
+    },
+    {
+      "endpoint": "/api/api-access",
+      "files": [
+        "api-access.67dfe5a1.js"
+      ]
+    },
+    {
+      "endpoint": "/api/art/card?",
+      "files": [
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/art/delete",
+      "files": [
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/art/tree?sid=",
+      "files": [
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/avatar",
+      "files": [
+        "mount.2c589009.js",
+        "settings.b49b1e32.js"
+      ]
+    },
+    {
+      "endpoint": "/api/bit",
+      "files": [
+        "account.a7180608.js",
+        "bit-user-search.c7ae8a77.js",
+        "bit.fb461836.js",
+        "compute-nodes.5e03ca61.js",
+        "platform-models.c352d4bd.js",
+        "recharge.60ba1d89.js"
+      ]
+    },
+    {
+      "endpoint": "/api/bit/balance-alert",
+      "files": [
+        "bit-balance-alert.37d0b508.js"
+      ]
+    },
+    {
+      "endpoint": "/api/chat",
+      "files": [
+        "chat.4ae6a113.js",
+        "files.389e0456.js",
+        "shell.d8cee7f9.js",
+        "voice.f95482bf.js"
+      ]
+    },
+    {
+      "endpoint": "/api/chat-script-proposals",
+      "files": [
+        "subagent-script-proposals.d51e91c6.js"
+      ]
+    },
+    {
+      "endpoint": "/api/chat-suggestions",
+      "files": [
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/chat/",
+      "files": [
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/chat/attach",
+      "files": [
+        "mount.2c589009.js",
+        "preview.1c26ece4.js"
+      ]
+    },
+    {
+      "endpoint": "/api/chat/messages",
+      "files": [
+        "chat-messages.cb7f10cb.js",
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/chat/reference-files",
+      "files": [
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/chat/upload-part",
+      "files": [
+        "chat.4ae6a113.js",
+        "files.389e0456.js",
+        "mount.2c589009.js",
+        "shell.d8cee7f9.js"
+      ]
+    },
+    {
+      "endpoint": "/api/chat/upload-relay",
+      "files": [
+        "shell.d8cee7f9.js"
+      ]
+    },
+    {
+      "endpoint": "/api/chat/upload-state",
+      "files": [
+        "chat.4ae6a113.js",
+        "files.389e0456.js",
+        "mount.2c589009.js",
+        "shell.d8cee7f9.js"
+      ]
+    },
+    {
+      "endpoint": "/api/cloudtool",
+      "files": [
+        "cloudtool.13e93971.js"
+      ]
+    },
+    {
+      "endpoint": "/api/cloudtool/access",
+      "files": [
+        "cloudtool.13e93971.js"
+      ]
+    },
+    {
+      "endpoint": "/api/cloudtool/upload",
+      "files": [
+        "cloudtool.13e93971.js",
+        "mount.2c589009.js"
+      ]
+    },
+    {
+      "endpoint": "/api/coder/document",
+      "files": [
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/coder/notebook",
+      "files": [
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/coder/notebook?",
+      "files": [
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/coder/notebook/cell-run",
+      "files": [
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/coder/notebook/cell-run?sid=",
+      "files": [
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/coder/notebook/md-html",
+      "files": [
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/coder/replay",
+      "files": [
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/content-market",
+      "files": [
+        "chat.4ae6a113.js",
+        "recharge.60ba1d89.js"
+      ]
+    },
+    {
+      "endpoint": "/api/dl",
+      "files": [
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/dl?export=",
+      "files": [
+        "settings.b49b1e32.js"
+      ]
+    },
+    {
+      "endpoint": "/api/dl?sid=",
+      "files": [
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/envs",
+      "files": [
+        "envs.feb7eb85.js"
+      ]
+    },
+    {
+      "endpoint": "/api/envs/upload",
+      "files": [
+        "envs.feb7eb85.js",
+        "mount.2c589009.js"
+      ]
+    },
+    {
+      "endpoint": "/api/files",
+      "files": [
+        "files.389e0456.js",
+        "preview.1c26ece4.js"
+      ]
+    },
+    {
+      "endpoint": "/api/files/upload",
+      "files": [
+        "mount.2c589009.js"
+      ]
+    },
+    {
+      "endpoint": "/api/files/upload-part",
+      "files": [
+        "mount.2c589009.js"
+      ]
+    },
+    {
+      "endpoint": "/api/files/upload-state",
+      "files": [
+        "mount.2c589009.js"
+      ]
+    },
+    {
+      "endpoint": "/api/forum",
+      "files": [
+        "forum.28d703ae.js"
+      ]
+    },
+    {
+      "endpoint": "/api/forum-image",
+      "files": [
+        "forum.28d703ae.js",
+        "mount.2c589009.js"
+      ]
+    },
+    {
+      "endpoint": "/api/help",
+      "files": [
+        "help.121807b6.js"
+      ]
+    },
+    {
+      "endpoint": "/api/invoices",
+      "files": [
+        "recharge.60ba1d89.js"
+      ]
+    },
+    {
+      "endpoint": "/api/invoices/file",
+      "files": [
+        "recharge.60ba1d89.js"
+      ]
+    },
+    {
+      "endpoint": "/api/invoices/upload",
+      "files": [
+        "mount.2c589009.js",
+        "recharge.60ba1d89.js"
+      ]
+    },
+    {
+      "endpoint": "/api/leave",
+      "files": [
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/lesson",
+      "files": [
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/lit",
+      "files": [
+        "lit.ac9c2445.js"
+      ]
+    },
+    {
+      "endpoint": "/api/lit/paper",
+      "files": [
+        "lit.ac9c2445.js"
+      ]
+    },
+    {
+      "endpoint": "/api/model",
+      "files": [
+        "model.61d46101.js",
+        "shell.d8cee7f9.js"
+      ]
+    },
+    {
+      "endpoint": "/api/nav-order",
+      "files": [
+        "shell.d8cee7f9.js"
+      ]
+    },
+    {
+      "endpoint": "/api/new-session",
+      "files": [
+        "shell.d8cee7f9.js"
+      ]
+    },
+    {
+      "endpoint": "/api/notice/preferences",
+      "files": [
+        "shell.d8cee7f9.js"
+      ]
+    },
+    {
+      "endpoint": "/api/office/pptx-edit?",
+      "files": [
+        "preview.1c26ece4.js"
+      ]
+    },
+    {
+      "endpoint": "/api/office/pptx-text?",
+      "files": [
+        "preview.1c26ece4.js"
+      ]
+    },
+    {
+      "endpoint": "/api/panel-size",
+      "files": [
+        "chat.4ae6a113.js",
+        "settings.b49b1e32.js",
+        "shell.d8cee7f9.js"
+      ]
+    },
+    {
+      "endpoint": "/api/personal-compute",
+      "files": [
+        "settings.b49b1e32.js"
+      ]
+    },
+    {
+      "endpoint": "/api/personal-ocr/v1/",
+      "files": [
+        "settings.b49b1e32.js"
+      ]
+    },
+    {
+      "endpoint": "/api/preview",
+      "files": [
+        "preview.1c26ece4.js"
+      ]
+    },
+    {
+      "endpoint": "/api/promotion",
+      "files": [
+        "promotion.0a81205b.js"
+      ]
+    },
+    {
+      "endpoint": "/api/promotion/evidence",
+      "files": [
+        "mount.2c589009.js",
+        "promotion.0a81205b.js"
+      ]
+    },
+    {
+      "endpoint": "/api/promotion/evidence/",
+      "files": [
+        "promotion.0a81205b.js"
+      ]
+    },
+    {
+      "endpoint": "/api/promotion/launch",
+      "files": [
+        "promotion-share.ba30bc5e.js"
+      ]
+    },
+    {
+      "endpoint": "/api/promotion/material",
+      "files": [
+        "promotion-share.ba30bc5e.js"
+      ]
+    },
+    {
+      "endpoint": "/api/promotion/share-settings",
+      "files": [
+        "promotion-share.ba30bc5e.js"
+      ]
+    },
+    {
+      "endpoint": "/api/public-feature-help",
+      "files": [
+        "shell.d8cee7f9.js"
+      ]
+    },
+    {
+      "endpoint": "/api/raw",
+      "files": [
+        "chat.4ae6a113.js",
+        "preview.1c26ece4.js"
+      ]
+    },
+    {
+      "endpoint": "/api/raw?",
+      "files": [
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/raw?mime=",
+      "files": [
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/recharge",
+      "files": [
+        "recharge.60ba1d89.js"
+      ]
+    },
+    {
+      "endpoint": "/api/report-crop",
+      "files": [
+        "preview.1c26ece4.js"
+      ]
+    },
+    {
+      "endpoint": "/api/report-page",
+      "files": [
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/search?q=",
+      "files": [
+        "gsearch.a45d1c54.js"
+      ]
+    },
+    {
+      "endpoint": "/api/server-files",
+      "files": [
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/session-bill?sid=",
+      "files": [
+        "session-bill.11ddc89b.js"
+      ]
+    },
+    {
+      "endpoint": "/api/session-model",
+      "files": [
+        "session-model.ca2d4bef.js"
+      ]
+    },
+    {
+      "endpoint": "/api/session/status",
+      "files": [
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/settings",
+      "files": [
+        "settings.b49b1e32.js"
+      ]
+    },
+    {
+      "endpoint": "/api/share",
+      "files": [
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/skills",
+      "files": [
+        "chat.4ae6a113.js",
+        "skills.110e6931.js"
+      ]
+    },
+    {
+      "endpoint": "/api/skills/files",
+      "files": [
+        "mount.2c589009.js",
+        "skills.110e6931.js"
+      ]
+    },
+    {
+      "endpoint": "/api/skin",
+      "files": [
+        "shell.d8cee7f9.js"
+      ]
+    },
+    {
+      "endpoint": "/api/stream?run=",
+      "files": [
+        "chat.4ae6a113.js"
+      ]
+    },
+    {
+      "endpoint": "/api/sync",
+      "files": [
+        "settings.b49b1e32.js"
+      ]
+    },
+    {
+      "endpoint": "/api/tasks",
+      "files": [
+        "tasks.456ce2e1.js"
+      ]
+    },
+    {
+      "endpoint": "/api/transfer/diagnostic",
+      "files": [
+        "mount.2c589009.js"
+      ]
+    },
+    {
+      "endpoint": "/api/transfer/grant",
+      "files": [
+        "mount.2c589009.js"
+      ]
+    },
+    {
+      "endpoint": "/api/transfer/relay",
+      "files": [
+        "mount.2c589009.js"
+      ]
+    },
+    {
+      "endpoint": "/api/tutorial-cover?collection=",
+      "files": [
+        "forum.28d703ae.js"
+      ]
+    },
+    {
+      "endpoint": "/api/tutorial-cover/",
+      "files": [
+        "forum.28d703ae.js"
+      ]
+    },
+    {
+      "endpoint": "/api/tutorial-cover/custom/",
+      "files": [
+        "forum.28d703ae.js"
+      ]
+    },
+    {
+      "endpoint": "/api/user-profile",
+      "files": [
+        "settings.b49b1e32.js"
+      ]
+    },
+    {
+      "endpoint": "/api/voice",
+      "files": [
+        "voice.f95482bf.js"
+      ]
+    },
+    {
+      "endpoint": "/api/voice/asr",
+      "files": [
+        "mount.2c589009.js",
+        "voice.f95482bf.js"
+      ]
+    },
+    {
+      "endpoint": "/api/voice/availability",
+      "files": [
+        "voice.f95482bf.js"
+      ]
+    },
+    {
+      "endpoint": "/api/voice/tts",
+      "files": [
+        "mount.2c589009.js",
+        "voice.f95482bf.js"
+      ]
+    },
+    {
+      "endpoint": "/api/website-account",
+      "files": [
+        "website-account.b9eca643.js"
+      ]
+    }
+  ],
+  "urls": [
+    {
+      "url": "https://ycfs-dayu.biomamba.cn:12204",
+      "files": [
+        "mount.2c589009.js",
+        "tos-prompt.2cb6e9e3.js"
+      ]
+    },
+    {
+      "url": "https://ycfs-files.biomamba.cn:34080",
+      "files": [
+        "mount.2c589009.js",
+        "tos-prompt.2cb6e9e3.js"
+      ]
+    },
+    {
+      "url": "https://biomamba.cn",
+      "files": [
+        "mount.2c589009.js",
+        "tos-prompt.2cb6e9e3.js"
+      ]
+    },
+    {
+      "url": "https://www.biomamba.cn",
+      "files": [
+        "mount.2c589009.js",
+        "recharge.60ba1d89.js",
+        "tos-prompt.2cb6e9e3.js"
+      ]
+    },
+    {
+      "url": "https://www.biomamba.cn/YCFS_APP/",
+      "files": [
+        "promotion-art.4855ebf8.js",
+        "promotion.0a81205b.js"
+      ]
+    },
+    {
+      "url": "https://open.douyin.com/platform/resource/docs/develop/share/H5/",
+      "files": [
+        "promotion-share.ba30bc5e.js"
+      ]
+    },
+    {
+      "url": "https://agora.xiaohongshu.com/doc/js",
+      "files": [
+        "promotion-share.ba30bc5e.js"
+      ]
+    },
+    {
+      "url": "https://creator.douyin.com/",
+      "files": [
+        "promotion.0a81205b.js"
+      ]
+    },
+    {
+      "url": "https://creator.xiaohongshu.com/",
+      "files": [
+        "promotion.0a81205b.js"
+      ]
+    }
+  ]
+}
