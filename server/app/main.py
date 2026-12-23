@@ -791,6 +791,9 @@ def _require_local_execution(request: Request) -> None:
         raise HTTPException(status_code=403, detail="仅允许从本机回环地址执行代码")
 
 
+CODE_STOPS: dict[str, asyncio.Event] = {}
+
+
 @app.post("/api/coder/run")
 async def coder_run(request: Request, payload: dict = Body(...), user=Depends(auth.current_user), conn=Depends(get_conn)):
     _require_local_execution(request)
@@ -829,10 +832,16 @@ async def coder_run(request: Request, payload: dict = Body(...), user=Depends(au
         (task_id, user["id"], session_id, f"运行 {language} 代码", "运行中", "code", started, env_label, "[start] 准备执行\n"),
     )
     conn.commit()
-    result = await sandbox.run_code(code, language, ws, timeout=timeout, python_exe=python_exe)
+    stop = CODE_STOPS[task_id] = asyncio.Event()
+    try:
+        result = await sandbox.run_code(code, language, ws, timeout=timeout, python_exe=python_exe, stop=stop)
+    finally:
+        CODE_STOPS.pop(task_id, None)
     duration = f"{(time.perf_counter() - t0):.1f}s"
-    status = "成功" if result["ok"] else "失败"
+    status = "已停止" if result.get("stopped") else "成功" if result["ok"] else "失败"
     log = "[cmd] " + language + "\n" + (result.get("stdout") or "") + ("\n[stderr]\n" + result["stderr"] if result.get("stderr") else "")
+    if result.get("stopped"):
+        log = "[stop] 已终止直接子进程\n" + log
     conn.execute(
         "UPDATE tasks SET status=?, finished_at=?, duration=?, log=? WHERE id=?",
         (status, db.now(), duration, log[:20000], task_id),
@@ -1046,14 +1055,15 @@ def get_task(task_id: str, user=Depends(auth.current_user), conn=Depends(get_con
 
 
 @app.post("/api/tasks/{task_id}/stop")
-def stop_task(task_id: str, user=Depends(auth.current_user), conn=Depends(get_conn)):
+async def stop_task(task_id: str, user=Depends(auth.current_user), conn=Depends(get_conn)):
     row = conn.execute("SELECT * FROM tasks WHERE id=? AND user_id=?", (task_id, user["id"])).fetchone()
     if not row:
         raise HTTPException(status_code=404, detail="任务不存在")
-    if row["status"] == "运行中":
-        conn.execute("UPDATE tasks SET status=?, finished_at=?, log=log||? WHERE id=?", ("失败", db.now(), "\n[stop] 用户停止", task_id))
-        conn.commit()
-    return {"ok": True}
+    stop = CODE_STOPS.get(task_id)
+    if row["status"] != "运行中" or stop is None:
+        raise HTTPException(status_code=409, detail="当前服务进程没有可停止的运行任务")
+    stop.set()
+    return {"ok": True, "stop_requested": True}
 
 
 @app.delete("/api/tasks/{task_id}")

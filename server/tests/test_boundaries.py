@@ -25,6 +25,8 @@ class Boundaries(unittest.IsolatedAsyncioTestCase):
         scope.enter_context(patch.dict(os.environ, {'YCFS_ENABLE_LOCAL_EXECUTION': '0'}))
         scope.enter_context(patch.object(main, 'RUNS', {}))
         scope.enter_context(patch.object(main, 'RUN_TASKS', {}))
+        scope.enter_context(patch.object(main, 'CODE_STOPS', {}))
+        self.root = root
         db.init_db()
         transport = httpx.ASGITransport(app=main.app, client=('127.0.0.1', 9000))
         self.owner = httpx.AsyncClient(transport=transport, base_url='http://127.0.0.1')
@@ -74,3 +76,25 @@ class Boundaries(unittest.IsolatedAsyncioTestCase):
             response = await self.owner.post('/api/coder/run', json=payload)
             response.raise_for_status()
             self.assertEqual(response.json()['stdout'].strip(), '4')
+
+    async def test_stop_terminates_running_python(self):
+        code = "from pathlib import Path\nimport time\nPath('started').touch()\ntime.sleep(20)\nPath('finished').touch()"
+        workspace = config.WORKSPACES_DIR / f'session-{self.sid}'
+        with patch.dict(os.environ, {'YCFS_ENABLE_LOCAL_EXECUTION': '1'}):
+            run = asyncio.create_task(self.owner.post('/api/coder/run', json={'session_id': self.sid, 'code': code}))
+            try:
+                async with asyncio.timeout(8):
+                    while not (workspace / 'started').exists():
+                        await asyncio.sleep(0.02)
+                tid = next(iter(main.CODE_STOPS))
+                self.assertEqual((await self.other.post(f'/api/tasks/{tid}/stop')).status_code, 404)
+                self.assertTrue((await self.owner.post(f'/api/tasks/{tid}/stop')).json()['stop_requested'])
+                response = await asyncio.wait_for(run, timeout=5)
+                self.assertTrue(response.json()['stopped'])
+                task = (await self.owner.get(f'/api/tasks/{tid}')).json()['task']
+                self.assertIn('[stop]', task['log'])
+                self.assertFalse((workspace / 'finished').exists())
+            finally:
+                if not run.done():
+                    run.cancel()
+                    await asyncio.gather(run, return_exceptions=True)

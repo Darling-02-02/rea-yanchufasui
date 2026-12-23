@@ -42,7 +42,7 @@ def _command_for(language: str, script: Path, python_exe: str | None = None) -> 
     return None, f"不支持的语言: {language}"
 
 
-async def run_code(code: str, language: str, cwd: Path, timeout: int = 30, python_exe: str | None = None) -> dict:
+async def run_code(code: str, language: str, cwd: Path, timeout: int = 30, python_exe: str | None = None, stop: asyncio.Event | None = None) -> dict:
     cwd.mkdir(parents=True, exist_ok=True)
     ext = LANG_EXT.get((language or "python").lower(), ".txt")
     script = cwd / f"_run_{uuid.uuid4().hex[:10]}{ext}"
@@ -70,23 +70,38 @@ async def run_code(code: str, language: str, cwd: Path, timeout: int = 30, pytho
             stderr=asyncio.subprocess.PIPE,
             env=env,
         )
+        io = asyncio.create_task(proc.communicate())
+        signal = asyncio.create_task(stop.wait()) if stop is not None else None
+        stopped = timed_out = False
         try:
-            stdout_b, stderr_b = await asyncio.wait_for(proc.communicate(), timeout=timeout)
-            timed_out = False
-        except asyncio.TimeoutError:
-            timed_out = True
-            try:
-                proc.kill()
-            except Exception:
-                pass
-            stdout_b, stderr_b = await proc.communicate()
+            done, _ = await asyncio.wait({io, *([signal] if signal else [])}, timeout=timeout, return_when=asyncio.FIRST_COMPLETED)
+            if io not in done and proc.returncode is None:
+                try:
+                    proc.kill()
+                except ProcessLookupError:
+                    pass
+                else:
+                    stopped = bool(signal and signal in done)
+                    timed_out = not stopped
+            stdout_b, stderr_b = await asyncio.shield(io)
+        finally:
+            if signal:
+                signal.cancel()
+            if not io.done():
+                if proc.returncode is None:
+                    try:
+                        proc.kill()
+                    except ProcessLookupError:
+                        pass
+                await asyncio.shield(io)
         duration = int((time.perf_counter() - t0) * 1000)
         stdout = stdout_b.decode("utf-8", errors="replace")
         stderr = stderr_b.decode("utf-8", errors="replace")
         if timed_out:
             stderr += f"\n[timeout] 超过 {timeout} 秒，已终止进程"
         return {
-            "ok": (proc.returncode == 0) and not timed_out,
+            "ok": (proc.returncode == 0) and not (timed_out or stopped),
+            "stopped": stopped,
             "exit_code": proc.returncode if proc.returncode is not None else -1,
             "stdout": stdout[-20000:],
             "stderr": stderr[-20000:],

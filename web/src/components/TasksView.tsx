@@ -44,7 +44,7 @@ export default function TasksView({ notify }: { notify: (text: string, type?: To
   async function stopTask(id: string) {
     try {
       await post(`/api/tasks/${id}/stop`, {});
-      notify("已发送停止（任务记录标记为失败）");
+      notify("已请求停止；任务退出后状态将更新");
       await load();
     } catch (e: any) {
       notify("停止失败：" + (e?.message || String(e)), "bad");
@@ -109,7 +109,7 @@ export default function TasksView({ notify }: { notify: (text: string, type?: To
                 <button className="btn danger sm" onClick={() => stopTask(detail.id)} disabled={detail.status !== "运行中"}>停止任务</button>
                 <button className="btn sm" onClick={() => removeTask(detail.id)}>删除</button>
               </div>
-              <p className="small muted">当前版本代码运行为同步子进程（30s 超时）；停止按钮对已结束任务只做记录标记。</p>
+              <p className="small muted">停止会终止当前服务启动的直接子进程。状态为「已停止」表示该进程已退出。</p>
             </>
           )}
         </div>
