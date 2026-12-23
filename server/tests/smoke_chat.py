@@ -1,13 +1,13 @@
 import asyncio
 import json
-import sys
+import argparse
 
 import httpx
 
 BASE = "http://127.0.0.1:8000"
 
 
-async def main():
+async def main(check_execution: bool):
     async with httpx.AsyncClient(base_url=BASE, timeout=60.0) as c:
         r = await c.post("/api/auth/demo")
         print("auth", r.status_code, r.json().get("user", {}).get("name"))
@@ -46,9 +46,11 @@ async def main():
             print("reports", len(j["reports"]), "first:", j["reports"][0]["title"][:120], "pmid", j["reports"][0]["pmid"])
         else:
             print("pubmed err", r.text[:300])
-        # code run
-        r = await c.post("/api/coder/run", json={"session_id": sid, "language": "python", "code": "print('hello from sandbox')\nprint(2+2)"})
-        print("coder", r.status_code, r.json().get("ok"), r.json().get("stdout", "").strip())
+        if check_execution:
+            r = await c.post("/api/coder/run", json={"session_id": sid, "language": "python", "code": "print(2+2)"})
+            r.raise_for_status()
+            assert r.json()['stdout'].strip() == '4'
+            print('coder: OK')
         r = await c.get("/api/tasks")
         print("tasks", len(r.json().get("tasks", [])))
         r = await c.get("/api/bit")
@@ -56,4 +58,6 @@ async def main():
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--check-execution', action='store_true')
+    asyncio.run(main(parser.parse_args().check_execution))

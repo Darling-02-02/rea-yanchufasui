@@ -1,0 +1,9 @@
+# 决策记录
+<!-- ASK mode: never -->
+
+| ID | 未定问题 | 决策 | Class | Source |
+|---|---|---|---|---|
+| A-001 | 非会话所有者请求流或停止 | Cookie/既有账号认证，未知或不属于调用者统一 404 | interface | default |
+| A-002 | 编辑器是否直接执行任意代码 | 默认关；启动者显式设 YCFS_ENABLE_LOCAL_EXECUTION=1，并从回环访问。仅个人可信本机，工作目录不是沙箱 | semantic | default |
+| A-003 | 回归是否调用外部服务 | 隔离测试采用临时数据库及替代事件源，不消耗 Magpie 或 NCBI 调用 | interface | default |
+| A-004 | 测试平台 | Windows 本地实测；CI 配置 Windows/Linux，不把配置当实测 | interface | default |

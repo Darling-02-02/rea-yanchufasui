@@ -462,28 +462,34 @@ def chat_state(session_id: str = Query(...), user=Depends(auth.current_user), co
     }
 
 
+def _owned_run(run_id: str, user_id: int) -> dict[str, Any]:
+    state = RUNS.get(run_id)
+    if state is None or state["user_id"] != user_id:
+        raise HTTPException(status_code=404, detail="回复不存在")
+    return state
+
+
 @app.post("/api/chat/stop")
-def chat_stop(payload: dict = Body(...), user=Depends(auth.current_user)):
+async def chat_stop(payload: dict = Body(...), user=Depends(auth.current_user), conn=Depends(get_conn)):
     run_id = payload.get("run_id")
     session_id = payload.get("session_id")
-    target = None
-    if run_id and run_id in RUN_TASKS:
-        target = run_id
+    if run_id:
+        state = _owned_run(str(run_id), user["id"])
     elif session_id:
-        for rid, st in RUNS.items():
-            if st["session_id"] == session_id and not st["done"]:
-                target = rid
-                break
-    if target:
-        t = RUN_TASKS.get(target)
-        if t and not t.done():
-            t.cancel()
-        return {"ok": True, "run_id": target}
+        _get_session(conn, str(session_id), user["id"])
+        state = next((s for s in RUNS.values() if s["session_id"] == session_id and s["user_id"] == user["id"] and not s["done"]), None)
+    else:
+        state = None
+    task = RUN_TASKS.get(state["id"]) if state else None
+    if task and not task.done():
+        task.cancel()
+        return {"ok": True, "run_id": state["id"]}
     return {"ok": False, "detail": "没有正在运行的回复"}
 
 
 @app.get("/api/stream")
-async def stream(run_id: str = Query(...), start: int = Query(0)):
+async def stream(run_id: str = Query(...), start: int = Query(0, ge=0), user=Depends(auth.current_user)):
+    _owned_run(run_id, user["id"])
     return StreamingResponse(
         _event_stream(run_id, start),
         media_type="text/event-stream",
@@ -767,8 +773,27 @@ def delete_env(env_id: str, user=Depends(auth.current_user), conn=Depends(get_co
 # --------------------------------------------------------------------------
 # coder / notebook / sandbox
 # --------------------------------------------------------------------------
+def _require_local_execution(request: Request) -> None:
+    from ipaddress import ip_address
+    from urllib.parse import urlsplit
+
+    if os.environ.get("YCFS_ENABLE_LOCAL_EXECUTION") != "1":
+        raise HTTPException(status_code=403, detail="本机代码执行默认关闭。仅在可信个人环境显式启用。")
+    local_hosts = {"127.0.0.1", "::1", "localhost"}
+    try:
+        peer_local = bool(request.client and ip_address(request.client.host).is_loopback)
+        host_local = request.url.hostname in local_hosts
+        origin = request.headers.get("origin")
+        origin_local = origin is None or urlsplit(origin).hostname in local_hosts
+    except ValueError:
+        peer_local = host_local = origin_local = False
+    if not (peer_local and host_local and origin_local):
+        raise HTTPException(status_code=403, detail="仅允许从本机回环地址执行代码")
+
+
 @app.post("/api/coder/run")
-async def coder_run(payload: dict = Body(...), user=Depends(auth.current_user), conn=Depends(get_conn)):
+async def coder_run(request: Request, payload: dict = Body(...), user=Depends(auth.current_user), conn=Depends(get_conn)):
+    _require_local_execution(request)
     session_id = str(payload.get("session_id", ""))
     language = str(payload.get("language") or "python").lower()
     code = str(payload.get("code") or "")
@@ -845,8 +870,8 @@ def save_notebook(payload: dict = Body(...), user=Depends(auth.current_user), co
 
 
 @app.post("/api/coder/notebook/cell-run")
-async def cell_run(payload: dict = Body(...), user=Depends(auth.current_user), conn=Depends(get_conn)):
-    return await coder_run(payload, user, conn)
+async def cell_run(request: Request, payload: dict = Body(...), user=Depends(auth.current_user), conn=Depends(get_conn)):
+    return await coder_run(request, payload, user, conn)
 
 
 # --------------------------------------------------------------------------
