@@ -215,7 +215,7 @@ export default function App() {
           <span className="logo">◈</span>
           <div>
             <b>生信工作台</b>
-            <small>逆向研究驱动的独立实现</small>
+            <small>生信分析 · 插件化工作台</small>
           </div>
         </div>
         <nav className="topnav">
