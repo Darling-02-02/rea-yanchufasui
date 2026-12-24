@@ -6,7 +6,7 @@ type Cell = { type: "code" | "markdown"; language?: string; source: string; outp
 type RunResult = { ok: boolean; exit_code: number; stdout: string; stderr: string; duration_ms: number; cwd: string; task_id?: string };
 
 const SAMPLES: Record<string, string> = {
-  python: "import sys, platform\nprint('python', platform.python_version())\nprint('hello from YCFS replica')\n",
+  python: "import sys, platform\nprint('python', platform.python_version())\nprint('hello from bioinformatics workbench')\n",
   r: "cat('hello from R\\n')\nprint(sessionInfo()$R.version$version.string)\n",
   bash: "echo hello from bash\nuname -a 2>/dev/null || echo Windows\n",
   javascript: "console.log('hello from node');\nconsole.log(1 + 2);\n",

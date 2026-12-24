@@ -23,7 +23,7 @@ import SettingsView from "./components/SettingsView";
 export type ViewId = "chat" | "skills" | "envs" | "coder" | "files" | "literature" | "tasks" | "bit" | "more" | "settings";
 
 const NAV: { id: ViewId; label: string; icon: string }[] = [
-  { id: "chat", label: "言出法随", icon: "◈" },
+  { id: "chat", label: "生信工作台", icon: "◈" },
   { id: "skills", label: "技能", icon: "✦" },
   { id: "envs", label: "环境", icon: "▤" },
   { id: "coder", label: "代码者", icon: "⌘" },
@@ -200,7 +200,7 @@ export default function App() {
       <div className="center-screen">
         <div className="boot-card">
           <div className="logo big">◈</div>
-          <h2>言出法随 · 复刻系统</h2>
+          <h2>生信工作台</h2>
           <p>正在连接 FastAPI 后端 / Magpie / PubMed…</p>
         </div>
       </div>
@@ -213,8 +213,8 @@ export default function App() {
         <div className="brand">
           <span className="logo">◈</span>
           <div>
-            <b>言出法随</b>
-            <small>REA 复刻系统 · 真实后端</small>
+            <b>生信工作台</b>
+            <small>逆向研究驱动的独立实现</small>
           </div>
         </div>
         <nav className="topnav">

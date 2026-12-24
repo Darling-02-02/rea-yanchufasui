@@ -22,6 +22,14 @@ from . import auth, config, db, llm, pubmed, sandbox
 
 app = FastAPI(title=config.APP_NAME, version=config.APP_VERSION)
 
+
+@app.middleware("http")
+async def no_store_html(request, call_next):
+    response = await call_next(request)
+    if response.headers.get("content-type", "").startswith("text/html"):
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://127.0.0.1:5173", "http://localhost:5173", "http://127.0.0.1:4174", "http://localhost:4174"],
@@ -185,7 +193,7 @@ async def _event_stream(run_id: str, start: int):
 # --------------------------------------------------------------------------
 @app.get("/api/health")
 async def health():
-    return {"ok": True, "service": "ycfs-replica", "version": config.APP_VERSION, "os": os.name, "platform": platform.platform()}
+    return {"ok": True, "service": "bioinfo-workbench", "version": config.APP_VERSION, "os": os.name, "platform": platform.platform()}
 
 
 def _set_cookie(response: Response, token: str):
