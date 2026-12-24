@@ -40,6 +40,12 @@ export type Skill = {
   created_at?: string;
 };
 
+export type SkillsBundle = {
+  total: number;
+  categories: { name: string; count: number }[];
+  skills: Skill[];
+};
+
 export type ModelInfo = {
   id: string;
   label: string;

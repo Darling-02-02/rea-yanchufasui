@@ -1,50 +1,15 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { api, patch, post } from "./api";
-import type {
-  ComputeInfo,
-  ModelInfo,
-  PromptItem,
-  Session,
-  Skill,
-  ToastItem,
-  User,
-} from "./types";
-import ChatView from "./components/ChatView";
-import SkillsView from "./components/SkillsView";
-import EnvsView from "./components/EnvsView";
-import CoderView from "./components/CoderView";
-import FilesView from "./components/FilesView";
-import LiteratureView from "./components/LiteratureView";
-import TasksView from "./components/TasksView";
-import BitView from "./components/BitView";
-import MoreView from "./components/MoreView";
-import SettingsView from "./components/SettingsView";
+import type { ComputeInfo, ModelInfo, PromptItem, Session, ToastItem, User, SkillsBundle } from "./types";
+import { DEFAULT_PLUGIN_ID, PLUGINS, type PluginCtx } from "./plugins";
+import { THEMES, applyTheme, readTheme, type ThemeId } from "./theme";
 
-export type ViewId = "chat" | "skills" | "envs" | "coder" | "files" | "literature" | "tasks" | "bit" | "more" | "settings";
-
-const NAV: { id: ViewId; label: string; icon: string }[] = [
-  { id: "chat", label: "生信工作台", icon: "◈" },
-  { id: "skills", label: "技能", icon: "✦" },
-  { id: "envs", label: "环境", icon: "▤" },
-  { id: "coder", label: "代码者", icon: "⌘" },
-  { id: "files", label: "文件", icon: "▢" },
-  { id: "literature", label: "文献速递", icon: "▦" },
-  { id: "tasks", label: "任务", icon: "◷" },
-  { id: "bit", label: "Biomamba_bit", icon: "◉" },
-  { id: "more", label: "更多", icon: "⋯" },
-  { id: "settings", label: "设置", icon: "⚙" },
-];
-
-export type SkillsBundle = {
-  total: number;
-  categories: { name: string; count: number }[];
-  skills: Skill[];
-};
+export type ViewId = string;
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [view, setView] = useState<ViewId>("chat");
+  const [view, setView] = useState<ViewId>(DEFAULT_PLUGIN_ID);
   const [models, setModels] = useState<ModelInfo[]>([]);
   const [computes, setComputes] = useState<ComputeInfo[]>([]);
   const [defaultModel, setDefaultModel] = useState("group/smart-split");
@@ -56,6 +21,11 @@ export default function App() {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [pendingPrompt, setPendingPrompt] = useState("");
   const [statusText, setStatusText] = useState("连接中…");
+  const [theme, setTheme] = useState<ThemeId>(readTheme);
+
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
 
   const notify = useCallback((text: string, type: ToastItem["type"] = "info") => {
     const id = Date.now() + Math.random();
@@ -195,6 +165,37 @@ export default function App() {
     window.location.reload();
   }
 
+  const ctx: PluginCtx = useMemo(
+    () => ({
+      user,
+      session: currentSession,
+      sessions,
+      models,
+      computes,
+      skills: skillsData.skills,
+      skillsData,
+      settings,
+      prompts,
+      notify,
+      selectSession: setCurrentSessionId,
+      newSession: createSession,
+      deleteSession,
+      updateSession,
+      toggleSkill,
+      refreshSessions,
+      refreshUser,
+      refreshSkills,
+      refreshMeta,
+      sendToChat,
+      pendingPrompt,
+      consumePendingPrompt: () => setPendingPrompt(""),
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [user, currentSession, sessions, models, computes, skillsData, settings, prompts, notify, refreshSessions, refreshUser, refreshSkills, refreshMeta, pendingPrompt]
+  );
+
+  const active = PLUGINS.find((p) => p.id === view) || PLUGINS[0];
+
   if (loading) {
     return (
       <div className="center-screen">
@@ -218,14 +219,19 @@ export default function App() {
           </div>
         </div>
         <nav className="topnav">
-          {NAV.map((n) => (
-            <button key={n.id} className={"nav-tab" + (view === n.id ? " active" : "")} onClick={() => setView(n.id)}>
+          {PLUGINS.map((n) => (
+            <button key={n.id} className={"nav-tab" + (view === n.id ? " active" : "")} onClick={() => setView(n.id)} title={n.description}>
               <span className="ico">{n.icon}</span>
               {n.label}
             </button>
           ))}
         </nav>
         <div className="top-right">
+          <select className="theme-select" value={theme} onChange={(e) => setTheme(e.target.value as ThemeId)} title="切换主题">
+            {THEMES.map((t) => (
+              <option key={t.id} value={t.id}>{t.label}</option>
+            ))}
+          </select>
           <button className="balance-pill" title="Biomamba bit 余额" onClick={() => setView("bit")}>
             ◉ {user ? user.balance.toFixed(2) : "—"} bit
           </button>
@@ -234,62 +240,14 @@ export default function App() {
         </div>
       </header>
 
-      <main className={"main view-" + view}>
-        {view === "chat" && (
-          <ChatView
-            user={user}
-            session={currentSession}
-            sessions={sessions}
-            models={models}
-            computes={computes}
-            skills={skillsData.skills}
-            onSelectSession={setCurrentSessionId}
-            onNewSession={createSession}
-            onDeleteSession={deleteSession}
-            onUpdateSession={updateSession}
-            onToggleSkill={toggleSkill}
-            onRefreshSessions={refreshSessions}
-            onRefreshUser={refreshUser}
-            notify={notify}
-            pendingPrompt={pendingPrompt}
-            onConsumePendingPrompt={() => setPendingPrompt("")}
-          />
-        )}
-        {view === "skills" && (
-          <SkillsView
-            data={skillsData}
-            session={currentSession}
-            onRefresh={refreshSkills}
-            onToggleSkill={toggleSkill}
-            notify={notify}
-          />
-        )}
-        {view === "envs" && <EnvsView notify={notify} />}
-        {view === "coder" && <CoderView session={currentSession} notify={notify} onRefreshUser={refreshUser} />}
-        {view === "files" && <FilesView session={currentSession} notify={notify} />}
-        {view === "literature" && <LiteratureView notify={notify} onSendToChat={sendToChat} />}
-        {view === "tasks" && <TasksView notify={notify} />}
-        {view === "bit" && <BitView user={user} onRefreshUser={refreshUser} notify={notify} />}
-        {view === "more" && <MoreView notify={notify} />}
-        {view === "settings" && (
-          <SettingsView
-            user={user}
-            models={models}
-            settings={settings}
-            prompts={prompts}
-            onRefreshMeta={refreshMeta}
-            onRefreshUser={refreshUser}
-            notify={notify}
-          />
-        )}
-      </main>
+      <main className={"main view-" + view}>{active.render(ctx)}</main>
 
       <footer className="statusbar">
         <span className="dot ok" /> {statusText}
-        <span>场景：{NAV.find((n) => n.id === view)?.label}</span>
+        <span>场景：{active.label}</span>
         <span>会话：{currentSession?.title || "—"}</span>
         <span>模型：{currentSession?.model || defaultModel}</span>
-        <span>协议：<code>POST /api/chat</code> + <code>GET /api/stream</code> SSE</span>
+        <span>插件：{PLUGINS.length} 个已注册</span>
         <span className="spacer">后端：FastAPI · 模型：Magpie · 文献：PubMed</span>
       </footer>
 

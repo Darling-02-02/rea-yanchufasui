@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { api, del, post } from "../api";
-import type { Session, Skill, ToastItem } from "../types";
-import type { SkillsBundle } from "../App";
+import type { Session, Skill, SkillsBundle, ToastItem } from "../types";
 
 type Props = {
   data: SkillsBundle;
