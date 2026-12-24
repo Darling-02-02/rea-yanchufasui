@@ -343,6 +343,56 @@ input[type="checkbox"] { accent-color: var(--accent); }
 [data-theme="light"] .composer { background: var(--panel2); }
 [data-theme="light"] .nav-tab.active { color: var(--text); }
 
+/* palette inspired by a sunny beach reference: sand, sky, sea, coral */
+[data-theme="sunny"] {
+  color-scheme: light;
+  --bg: #fbf3e4;
+  --panel: #fffdf8;
+  --panel2: #f6ecd9;
+  --panel3: #f1e3c8;
+  --line: rgba(231, 111, 81, 0.20);
+  --line2: rgba(69, 123, 157, 0.18);
+  --text: #26323a;
+  --dim: #6b7a86;
+  --accent: #e76f51;
+  --accent2: #2a9d8f;
+  --accent-soft: rgba(231, 111, 81, 0.13);
+  --ok: #2a9d8f;
+  --warn: #c58a12;
+  --bad: #d62839;
+}
+[data-theme="sunny"] body {
+  background-image:
+    radial-gradient(circle at 8% -10%, rgba(69, 123, 157, 0.14), transparent 55%),
+    radial-gradient(circle at 92% 110%, rgba(233, 196, 106, 0.22), transparent 55%);
+}
+[data-theme="sunny"] .card,
+[data-theme="sunny"] .msg .bubble,
+[data-theme="sunny"] .skill-row,
+[data-theme="sunny"] .session-item,
+[data-theme="sunny"] .prompt-item,
+[data-theme="sunny"] .balance-card,
+[data-theme="sunny"] .banner { background: #fffdf8; }
+[data-theme="sunny"] .msg.user .bubble { background: rgba(42, 157, 143, 0.08); }
+[data-theme="sunny"] .code-editor,
+[data-theme="sunny"] .output-box,
+[data-theme="sunny"] .nb-source,
+[data-theme="sunny"] .nb-out,
+[data-theme="sunny"] .log-box { background: #fcf7ec; color: #26323a; }
+[data-theme="sunny"] .thinking { color: #8a6510; background: rgba(233, 196, 106, 0.16); }
+[data-theme="sunny"] .topbar,
+[data-theme="sunny"] .statusbar,
+[data-theme="sunny"] .session-side,
+[data-theme="sunny"] .composer { background: var(--panel2); }
+[data-theme="sunny"] .nav-tab.active,
+[data-theme="sunny"] .session-item.active,
+[data-theme="sunny"] .skill-row.active { border-color: rgba(231, 111, 81, 0.45); }
+[data-theme="sunny"] .card,
+[data-theme="sunny"] .msg .bubble,
+[data-theme="sunny"] .skill-row,
+[data-theme="sunny"] .session-item { border-radius: 10px; }
+[data-theme="sunny"] .topbar { border-bottom-color: rgba(231, 111, 81, 0.25); }
+
 [data-theme="ocean"] {
   --bg: #06121f;
   --panel: #0b1e33;
