@@ -46,6 +46,14 @@ npm run dev   # http://127.0.0.1:5173/ ，/api 代理到 8000
 要求：本机 Magpie 网关可达（默认 `http://127.0.0.1:3425/v1`）、Python 3.10+、Node 18+（仅构建/开发）。
 详见 [`05-真实复刻系统.md`](05-真实复刻系统.md)。
 
+### C. Windows 桌面客户端（原生 WebView2 安装包）
+
+```text
+desktop\dist-installer\YcfsWorkbench-Setup-0.1.0.exe
+```
+
+或者从 GitHub Release 下载。安装后打开「生信工作台」，它加载与网页端完全相同的前端地址（默认 `http://127.0.0.1:8000/`，可在 `appsettings.json` 改）。详见 [`desktop/README.md`](desktop/README.md)。
+
 ### B. MOCK 复刻工作台（零依赖）
 
 零依赖、不用 `npm install`：

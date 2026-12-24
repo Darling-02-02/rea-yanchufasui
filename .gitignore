@@ -1,6 +1,11 @@
 node_modules/
 web/node_modules/
 server/data/
+desktop/**/bin/
+desktop/**/obj/
+desktop/**/publish/
+desktop/dist-installer/
+desktop/install-test/
 __pycache__/
 *.pyc
 .venv/
