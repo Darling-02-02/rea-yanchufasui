@@ -232,8 +232,8 @@ export default function App() {
               <option key={t.id} value={t.id}>{t.label}</option>
             ))}
           </select>
-          <button className="balance-pill" title="Biomamba bit 余额" onClick={() => setView("bit")}>
-            ◉ {user ? user.balance.toFixed(2) : "—"} bit
+          <button className="balance-pill" title="模型走本地 Magpie 路由，不计费" onClick={() => setView("usage")}>
+            ◉ Magpie
           </button>
           <span className="user-chip" title={user?.email || ""}>{user?.name || "未登录"}</span>
           <button className="ghost-btn" onClick={logout} title="退出当前账号">退出</button>

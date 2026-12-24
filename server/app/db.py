@@ -122,6 +122,13 @@ CREATE TABLE IF NOT EXISTS tasks (
   env TEXT,
   log TEXT NOT NULL DEFAULT ''
 );
+CREATE TABLE IF NOT EXISTS usage_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL,
+  kind TEXT NOT NULL,
+  detail TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS bit_ledger (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER NOT NULL,
@@ -191,6 +198,14 @@ def create_user(conn: sqlite3.Connection, email: str, name: str, password: str, 
     )
     conn.commit()
     return conn.execute("SELECT * FROM users WHERE id=?", (cur.lastrowid,)).fetchone()
+
+
+def add_usage(conn: sqlite3.Connection, user_id: int, kind: str, detail: str = "") -> None:
+    conn.execute(
+        "INSERT INTO usage_log(user_id, kind, detail, created_at) VALUES(?,?,?,?)",
+        (user_id, kind, detail, now()),
+    )
+    conn.commit()
 
 
 def add_ledger(conn: sqlite3.Connection, user_id: int, kind: str, amount: float, note: str = "") -> float:

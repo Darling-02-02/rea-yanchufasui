@@ -62,7 +62,7 @@ async def main(base_url, model, check_execution):
             require(code['ok'] and code['stdout'].strip() == '4', 'Local Python smoke failed')
             print('Local Python: PASS')
         await request('GET', '/api/tasks')
-        await request('GET', '/api/bit')
+        await request('GET', '/api/usage')
         print('Tasks and ledger: PASS')
 
 

@@ -16,7 +16,7 @@ import CoderView from "./components/CoderView";
 import FilesView from "./components/FilesView";
 import LiteratureView from "./components/LiteratureView";
 import TasksView from "./components/TasksView";
-import BitView from "./components/BitView";
+import UsageView from "./components/UsageView";
 import SettingsView from "./components/SettingsView";
 
 export type PluginCtx = {
@@ -142,12 +142,12 @@ export const PLUGINS: WorkbenchPlugin[] = [
     render: (c: PluginCtx) => <TasksView notify={c.notify} />,
   },
   {
-    id: "bit",
-    label: "Biomamba_bit",
-    icon: "◉",
+    id: "usage",
+    label: "用量",
+    icon: "◔",
     order: 80,
-    description: "余额、消费分类与流水",
-    render: (c: PluginCtx) => <BitView user={c.user} onRefreshUser={c.refreshUser} notify={c.notify} />,
+    description: "Magpie 模型调用与 token 用量记录（不计费）",
+    render: (c: PluginCtx) => <UsageView notify={c.notify} />,
   },
   {
     id: "settings",

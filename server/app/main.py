@@ -147,8 +147,9 @@ async def _run_chat(state: dict[str, Any], session_id: str, user_id: int, assist
             )
             conn.commit()
             if full_content or full_thinking:
-                est = round(0.01 + (len(full_content) + len(full_thinking)) / 1000.0 * 0.002, 4)
-                db.add_ledger(conn, user_id, "model_call", -est, f"模型调用：{model}")
+                db.add_usage(conn, user_id, "model_call", json.dumps({
+                    "model": model, "content_len": len(full_content), "thinking_len": len(full_thinking), "usage": usage,
+                }, ensure_ascii=False))
             conn.execute("UPDATE sessions SET updated_at=? WHERE id=?", (db.now(), session_id))
             conn.commit()
         except Exception:
@@ -234,9 +235,6 @@ def auth_register(response: Response, payload: dict = Body(...), conn=Depends(ge
     if conn.execute("SELECT 1 FROM users WHERE email=?", (email,)).fetchone():
         raise HTTPException(status_code=400, detail="邮箱已注册")
     user = db.create_user(conn, email, name, password)
-    conn.execute("UPDATE users SET balance=0 WHERE id=?", (user["id"],))
-    db.add_ledger(conn, user["id"], "signup_gift", 10.0, "首次注册赠送")
-    user = conn.execute("SELECT * FROM users WHERE id=?", (user["id"],)).fetchone()
     token = auth.issue_token(conn, user["id"])
     _set_cookie(response, token)
     return {"ok": True, "user": auth.public_user(user)}
@@ -863,7 +861,7 @@ async def coder_run(request: Request, payload: dict = Body(...), user=Depends(au
         (status, db.now(), duration, log[:20000], task_id),
     )
     conn.commit()
-    db.add_ledger(conn, user["id"], "task_compute", -0.01, f"任务算力：{language}")
+    db.add_usage(conn, user["id"], "task_compute", json.dumps({"language": language, "duration_ms": result.get("duration_ms")}, ensure_ascii=False))
     return {"ok": result["ok"], **result, "task_id": task_id}
 
 
@@ -1090,27 +1088,24 @@ def delete_task(task_id: str, user=Depends(auth.current_user), conn=Depends(get_
 
 
 # --------------------------------------------------------------------------
-# bit
+# usage (no currency: the model is served by the local Magpie route)
 # --------------------------------------------------------------------------
-@app.get("/api/bit")
-def get_bit(user=Depends(auth.current_user), conn=Depends(get_conn)):
-    user = conn.execute("SELECT * FROM users WHERE id=?", (user["id"],)).fetchone()
-    rows = conn.execute("SELECT * FROM bit_ledger WHERE user_id=? ORDER BY id DESC LIMIT 100", (user["id"],)).fetchall()
-    return {"ok": True, "balance": round(float(user["balance"]), 4), "ledger": [dict(r) for r in rows]}
-
-
-@app.post("/api/bit/checkin")
-def bit_checkin(user=Depends(auth.current_user), conn=Depends(get_conn)):
-    balance = db.add_ledger(conn, user["id"], "daily_checkin", 0.5, "每日签到")
-    return {"ok": True, "balance": balance, "amount": 0.5}
-
-
-@app.post("/api/bit/recharge")
-def bit_recharge(payload: dict = Body(...), user=Depends(auth.current_user), conn=Depends(get_conn)):
-    amount = float(payload.get("amount") or 10.0)
-    amount = max(0.01, min(amount, 1000.0))
-    balance = db.add_ledger(conn, user["id"], "online_recharge", amount, "在线充值（本地演示）")
-    return {"ok": True, "balance": balance, "amount": amount}
+@app.get("/api/usage")
+def get_usage(user=Depends(auth.current_user), conn=Depends(get_conn)):
+    rows = conn.execute("SELECT * FROM usage_log WHERE user_id=? ORDER BY id DESC LIMIT 100", (user["id"],)).fetchall()
+    items = []
+    for r in rows:
+        try:
+            detail = json.loads(r["detail"] or "{}")
+        except Exception:
+            detail = {}
+        items.append({"id": r["id"], "kind": r["kind"], "detail": detail, "created_at": r["created_at"]})
+    return {
+        "ok": True,
+        "magpie": {"base_url": config.MAGPIE_BASE_URL, "default_model": db.get_setting(conn, "default_model", config.MAGPIE_MODEL)},
+        "calls": len(items),
+        "items": items,
+    }
 
 
 # --------------------------------------------------------------------------

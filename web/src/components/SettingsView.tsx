@@ -108,7 +108,6 @@ export default function SettingsView({ user, models, settings, prompts, onRefres
           <h3>账号</h3>
           <div className="kv"><span>昵称</span><b>{user?.name || "—"}</b></div>
           <div className="kv"><span>邮箱</span><b>{user?.email || "—"}</b></div>
-          <div className="kv"><span>余额</span><b>{user ? user.balance.toFixed(4) : "—"} bit</b></div>
           <button className="btn sm" onClick={onRefreshUser}>刷新账号</button>
 
           <h3 style={{ marginTop: 18 }}>模型与 PubMed</h3>
