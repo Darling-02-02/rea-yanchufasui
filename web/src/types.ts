@@ -33,7 +33,6 @@ export type Skill = {
   category: string;
   author: string;
   builtin: boolean;
-  price: number;
   tags: string[];
   description: string;
   body?: string;

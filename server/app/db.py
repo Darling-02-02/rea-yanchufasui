@@ -227,6 +227,8 @@ def init_db() -> None:
     config.UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
     conn = connect()
     conn.executescript(SCHEMA)
+    # Every skill is included and usable: no paid tiers, no bit pricing.
+    conn.execute("UPDATE skills SET price=0 WHERE price<>0")
     # Additive migration for existing local databases.
     columns = {r["name"] for r in conn.execute("PRAGMA table_info(users)").fetchall()}
     if "is_admin" not in columns:

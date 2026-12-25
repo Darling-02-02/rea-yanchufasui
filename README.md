@@ -44,6 +44,8 @@ npm run dev   # http://127.0.0.1:5173/ ，/api 代理到 8000
 ```
 
 要求：Python 3.10+、Node 18+（仅构建/开发）；工作台会自动扫描主机 PATH 与常见安装目录，识别已安装的 Agent CLI（DSH / Codex / Claude / Qoder / OpenCode / Gemini / Qwen / Copilot / Cursor / Aider / Goose / Crush / Droid），无需手工配置。DSH 适配器使用隔离 `DSH_HOME`，并只读复用本机 `~/.dsh` 的模型配置与凭据。
+
+技能：全部技能都包含在软件内、可直接挂载，不再区分免费/收费。首次打开技能页会自动导入本机 Agent 运行时已有的 `SKILL.md`（DSH / agents / Claude / Codex / OpenCode / skill-repos），也可手动点「导入本机技能」；`YCFS_SKILL_DIRS` 可追加自定义技能目录。
 详见 [`05-真实复刻系统.md`](05-真实复刻系统.md)。
 
 ### C. Windows 桌面客户端（原生 WebView2 安装包）

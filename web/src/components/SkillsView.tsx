@@ -81,6 +81,16 @@ export default function SkillsView({ data, session, onRefresh, onToggleSkill, no
     }
   }
 
+  async function importHostSkills() {
+    try {
+      const r = await post<{ scanned: number; imported: number; updated: number; skipped: number }>("/api/skills/import-host");
+      notify(`已扫描 ${r.scanned} 个本机技能：新增 ${r.imported}，更新 ${r.updated}，已存在 ${r.skipped}`, "ok");
+      await onRefresh();
+    } catch (e: any) {
+      notify("导入本机技能失败：" + (e?.message || String(e)), "bad");
+    }
+  }
+
   async function forkSkill(id: string) {
     try {
       const r = await post<{ skill: Skill }>(`/api/skills/${id}/fork`);
@@ -116,6 +126,7 @@ export default function SkillsView({ data, session, onRefresh, onToggleSkill, no
           </p>
         </div>
         <div className="head-actions">
+          <button className="btn" onClick={importHostSkills} title="扫描本机 DSH / Agent / Claude / Codex / OpenCode 技能目录">导入本机技能</button>
           <button className="btn" onClick={() => fileRef.current?.click()}>上传技能包</button>
           <input
             ref={fileRef}
@@ -133,7 +144,7 @@ export default function SkillsView({ data, session, onRefresh, onToggleSkill, no
       </div>
 
       <div className="banner">
-        Skill 是封装好、可被 Agent 调用的独立能力单元；<b>按对话挂载</b>。内置技能只读，可「另存为我的」再改；MCP/压缩包上传目前支持 <code>SKILL.md</code> 文本导入。
+        Skill 是封装好、可被 Agent 调用的独立能力单元；<b>按对话挂载</b>，全部技能都包含在软件内，不分免费/收费。首次打开会自动导入本机已有的 Agent 技能，也可手动点「导入本机技能」；内置技能只读，可「另存为我的」再改。
       </div>
 
       {showCreate && (
@@ -191,7 +202,7 @@ export default function SkillsView({ data, session, onRefresh, onToggleSkill, no
                     {s.name}
                     <span className="chip">{s.builtin ? "内置" : "社区"}</span>
                     <span className="chip">{s.category}</span>
-                    {s.price > 0 ? <span className="chip warn">{s.price} bit</span> : <span className="chip ok">免费</span>}
+
                   </div>
                   <div className="skill-desc">{s.description}</div>
                   <div className="skill-tags">
@@ -215,7 +226,7 @@ export default function SkillsView({ data, session, onRefresh, onToggleSkill, no
                   <div className="row wrap">
                     <span className="chip">{detail.author}</span>
                     <span className="chip">{detail.category}</span>
-                    {detail.price > 0 ? <span className="chip warn">{detail.price} bit</span> : <span className="chip ok">免费</span>}
+
                   </div>
                 </div>
                 <div className="row wrap">

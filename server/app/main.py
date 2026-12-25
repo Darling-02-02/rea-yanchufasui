@@ -18,7 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import agents, auth, config, db, llm, pubmed, sandbox
+from . import agents, auth, config, db, llm, pubmed, sandbox, skill_import
 
 app = FastAPI(title=config.APP_NAME, version=config.APP_VERSION)
 
@@ -585,7 +585,6 @@ def _skill_dict(r, detail: bool = False) -> dict:
         "category": r["category"],
         "author": r["author"],
         "builtin": bool(r["builtin"]),
-        "price": r["price"],
         "tags": json.loads(r["tags"] or "[]"),
         "description": r["description"],
         "created_at": r["created_at"],
@@ -595,8 +594,25 @@ def _skill_dict(r, detail: bool = False) -> dict:
     return d
 
 
+_HOST_SKILLS_SYNCED = False
+
+
+def _ensure_host_skills(conn, force: bool = False) -> dict | None:
+    """Mirror the host agent skill libraries once per process (or on demand)."""
+    global _HOST_SKILLS_SYNCED
+    if not force and (_HOST_SKILLS_SYNCED or os.environ.get("YCFS_SKILL_AUTOSYNC", "1") == "0"):
+        return None
+    try:
+        stats = skill_import.sync(conn)
+        _HOST_SKILLS_SYNCED = True
+        return stats
+    except Exception:
+        return None
+
+
 @app.get("/api/skills")
 def list_skills(q: str = "", category: str = "", user=Depends(auth.current_user), conn=Depends(get_conn)):
+    _ensure_host_skills(conn)
     rows = conn.execute("SELECT * FROM skills ORDER BY builtin DESC, name").fetchall()
     cats = {}
     for r in rows:
@@ -618,6 +634,14 @@ def list_skills(q: str = "", category: str = "", user=Depends(auth.current_user)
         "categories": [{"name": k, "count": v} for k, v in sorted(cats.items(), key=lambda x: -x[1])],
         "skills": out,
     }
+
+
+@app.post("/api/skills/import-host")
+def import_host_skills(user=Depends(auth.current_user), conn=Depends(get_conn)):
+    stats = _ensure_host_skills(conn, force=True)
+    if stats is None:
+        raise HTTPException(status_code=500, detail="扫描本机技能失败")
+    return {"ok": True, **stats}
 
 
 @app.get("/api/skills/{skill_id}")
@@ -646,7 +670,7 @@ def create_skill(payload: dict = Body(...), user=Depends(auth.current_user), con
             str(payload.get("category") or "通用科研工具"),
             str(payload.get("author") or user["name"]),
             0,
-            float(payload.get("price") or 0),
+            0,
             json.dumps(tags, ensure_ascii=False),
             str(payload.get("description") or (body.splitlines()[0] if body else "")),
             body,
