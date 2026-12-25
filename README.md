@@ -16,7 +16,7 @@
 | 证据 | REA Evidence ID、端点清单、运行时抓取、复现命令、置信度分级 | [`02-证据与复现/`](02-证据与复现/) |
 | 复刻 | 零依赖单文件工作台（场景 JSON + 面板渲染器 + MOCK 流式对话） | [`03-复刻工作台/`](03-复刻工作台/) |
 | 摘录 | 关键注释与常量的最小必要摘录（含规范） | [`04-逆向摘录/`](04-逆向摘录/) |
-| **真实复刻** | **FastAPI + React/TS/Vite + SQLite + 多 Agent CLI（DSH / Codex / Claude / OpenCode）+ PubMed** | [`05-真实复刻系统.md`](05-真实复刻系统.md) / [`server/`](server/) / [`web/`](web/) |
+| **真实复刻** | **FastAPI + React/TS/Vite + SQLite + 多 Agent CLI（DSH / Codex / Claude / Qoder / OpenCode）+ 2436 条内置生信技能 + 生信 MCP + PubMed** | [`05-真实复刻系统.md`](05-真实复刻系统.md) / [`server/`](server/) / [`web/`](web/) |
 
 **先看这个**：[`01-逆向结论/00-REA逆向总报告.md`](01-逆向结论/00-REA逆向总报告.md)
 
@@ -45,7 +45,9 @@ npm run dev   # http://127.0.0.1:5173/ ，/api 代理到 8000
 
 要求：Python 3.10+、Node 18+（仅构建/开发）；工作台会自动扫描主机 PATH 与常见安装目录，识别已安装的 Agent CLI（DSH / Codex / Claude / Qoder / OpenCode / Gemini / Qwen / Copilot / Cursor / Aider / Goose / Crush / Droid），无需手工配置。DSH 适配器使用隔离 `DSH_HOME`，并只读复用本机 `~/.dsh` 的模型配置与凭据。
 
-技能：全部技能都包含在软件内、可直接挂载，不再区分免费/收费。首次打开技能页会自动导入本机 Agent 运行时已有的 `SKILL.md`（DSH / agents / Claude / Codex / OpenCode / skill-repos），也可手动点「导入本机技能」；`YCFS_SKILL_DIRS` 可追加自定义技能目录。
+技能：软件内置从原站公共技能库完整抓取的 **2436 条生信技能**（17 个分类，基因组与变异 / 单细胞与空间 / 转录组与表达 / 蛋白质与结构 / 药物发现 / 临床与医学 / 文献写作等），全部可直接挂载，不分免费/收费；内置技能只读，可「另存为我的」再改。
+
+MCP：内置标准 stdio MCP 服务，提供 17 个生信工具（PubMed、GEO、Ensembl、MyGene、UniProt、PDB、AlphaFold、KEGG、Reactome、STRING、g:Profiler、ClinicalTrials、Europe PMC、InterPro）。可在「MCP」页直接调用；DSH / Claude 启动时自动挂载。外部 MCP 可通过数据目录的 `mcp-servers.json` 追加。
 详见 [`05-真实复刻系统.md`](05-真实复刻系统.md)。
 
 ### C. Windows 桌面客户端（原生 WebView2 安装包）

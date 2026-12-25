@@ -18,7 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import agents, auth, config, db, llm, pubmed, sandbox, skill_import
+from . import agents, auth, config, db, llm, mcp_manager, pubmed, sandbox
 
 app = FastAPI(title=config.APP_NAME, version=config.APP_VERSION)
 
@@ -45,6 +45,11 @@ def get_conn():
         yield conn
     finally:
         conn.close()
+
+
+@app.on_event("shutdown")
+async def _shutdown():
+    await mcp_manager.shutdown()
 
 
 @app.on_event("startup")
@@ -594,26 +599,46 @@ def _skill_dict(r, detail: bool = False) -> dict:
     return d
 
 
-_HOST_SKILLS_SYNCED = False
+# --------------------------------------------------------------------------
+# MCP
+# --------------------------------------------------------------------------
+@app.get("/api/mcp/servers")
+async def mcp_servers(user=Depends(auth.current_user)):
+    return {"ok": True, "servers": await mcp_manager.list_servers(with_tools=True)}
 
 
-def _ensure_host_skills(conn, force: bool = False) -> dict | None:
-    """Mirror the host agent skill libraries once per process (or on demand)."""
-    global _HOST_SKILLS_SYNCED
-    if not force and (_HOST_SKILLS_SYNCED or os.environ.get("YCFS_SKILL_AUTOSYNC", "1") == "0"):
-        return None
+@app.get("/api/mcp/tools")
+async def mcp_tools(server: str = "", user=Depends(auth.current_user)):
+    return {"ok": True, "tools": await mcp_manager.list_tools(server or None)}
+
+
+@app.post("/api/mcp/call")
+async def mcp_call(payload: dict = Body(...), user=Depends(auth.current_user)):
+    tool = str(payload.get("tool") or "").strip()
+    if not tool:
+        raise HTTPException(status_code=400, detail="tool 不能为空")
+    server = str(payload.get("server") or mcp_manager.BUILTIN_ID)
+    arguments = payload.get("arguments") or {}
+    if not isinstance(arguments, dict):
+        raise HTTPException(status_code=400, detail="arguments 必须是对象")
     try:
-        stats = skill_import.sync(conn)
-        _HOST_SKILLS_SYNCED = True
-        return stats
-    except Exception:
-        return None
+        result = await mcp_manager.call_tool(server, tool, arguments)
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"MCP 调用失败: {e}")
+    return {"ok": result["ok"], "is_error": result["is_error"], "text": result["text"]}
+
+
+@app.post("/api/mcp/refresh")
+async def mcp_refresh(payload: dict = Body(default={}), user=Depends(auth.current_user)):
+    await mcp_manager.refresh(payload.get("server") or None)
+    return {"ok": True, "servers": await mcp_manager.list_servers(with_tools=True)}
 
 
 @app.get("/api/skills")
 def list_skills(q: str = "", category: str = "", user=Depends(auth.current_user), conn=Depends(get_conn)):
-    _ensure_host_skills(conn)
-    rows = conn.execute("SELECT * FROM skills ORDER BY builtin DESC, name").fetchall()
+    rows = conn.execute(
+        "SELECT id,name,category,author,builtin,tags,description,created_at FROM skills ORDER BY builtin DESC, name"
+    ).fetchall()
     cats = {}
     for r in rows:
         cats[r["category"]] = cats.get(r["category"], 0) + 1
@@ -634,14 +659,6 @@ def list_skills(q: str = "", category: str = "", user=Depends(auth.current_user)
         "categories": [{"name": k, "count": v} for k, v in sorted(cats.items(), key=lambda x: -x[1])],
         "skills": out,
     }
-
-
-@app.post("/api/skills/import-host")
-def import_host_skills(user=Depends(auth.current_user), conn=Depends(get_conn)):
-    stats = _ensure_host_skills(conn, force=True)
-    if stats is None:
-        raise HTTPException(status_code=500, detail="扫描本机技能失败")
-    return {"ok": True, **stats}
 
 
 @app.get("/api/skills/{skill_id}")

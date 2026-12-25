@@ -10,10 +10,12 @@ read-only (see ``_bootstrap_dsh_home``).
 """
 
 import asyncio
+import json
 import os
 import re
 import shutil
 import signal
+import sys
 import time
 from pathlib import Path
 from typing import AsyncIterator
@@ -282,12 +284,64 @@ def _sanitize_dsh_patch(path: Path) -> None:
             pass
 
 
+def _mcp_stdio_command() -> tuple[str, list[str]]:
+    """Command that starts the bundled bioinformatics MCP server over stdio."""
+    if getattr(sys, "frozen", False):
+        return sys.executable, ["--mcp-bio"]
+    return sys.executable, [str(Path(__file__).resolve().parent / "bio_mcp.py")]
+
+
+def _ensure_dsh_bio_mcp(home: Path) -> None:
+    """Append our bioinformatics MCP server to the isolated DSH config."""
+    path = home / "cordis.patch.yml"
+    try:
+        text = path.read_text(encoding="utf-8") if path.exists() else ""
+    except OSError:
+        text = ""
+    text = re.sub(
+        r"# >>> ycfs-managed-bio-mcp >>>.*?# <<< ycfs-managed-bio-mcp <<<\s*",
+        "",
+        text,
+        flags=re.S,
+    )
+    cmd, args = _mcp_stdio_command()
+    block = (
+        "# >>> ycfs-managed-bio-mcp >>>\n"
+        "- insert:\n"
+        "    - id: ycfs-bio-mcp\n"
+        "      name: '@deepseek-ai/dsh-mcp-client'\n"
+        "      config:\n"
+        "        serverName: bio\n"
+        "        transport: stdio\n"
+        f"        command: {json.dumps(cmd)}\n"
+        f"        args: {json.dumps(args)}\n"
+        "# <<< ycfs-managed-bio-mcp <<<\n"
+    )
+    try:
+        path.write_text(text.rstrip() + "\n" + block, encoding="utf-8")
+    except OSError:
+        pass
+
+
+def _ensure_claude_mcp_config() -> Path:
+    """Write the MCP config that Claude Code should load for our bio server."""
+    path = config.DATA_DIR / "mcp-claude.json"
+    cmd, args = _mcp_stdio_command()
+    try:
+        data = {"mcpServers": {"bio": {"command": cmd, "args": args}}}
+        path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    except OSError:
+        pass
+    return path
+
+
 def _prepare_dsh_home() -> Path:
     home = Path(os.environ.get("YCFS_AGENT_DSH_HOME", str(config.DATA_DIR / "agent-dsh-home"))).resolve()
     home.mkdir(parents=True, exist_ok=True)
     _bootstrap_dsh_home(home)
     _sanitize_dsh_patch(home / "cordis.patch.yml")
     _sanitize_dsh_patch(home / "profiles" / "headless" / "cordis.patch.yml")
+    _ensure_dsh_bio_mcp(home)
     return home
 
 
@@ -312,6 +366,8 @@ def _command(agent_id: str, prompt: str) -> list[str] | None:
         return None
     exe = r["path"]
     args = list(r["args"])
+    if agent_id == "claude":
+        args += ["--mcp-config", str(_ensure_claude_mcp_config())]
     mode = r.get("stdin")
     if mode == "dash":
         args.append("-")

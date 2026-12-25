@@ -16,8 +16,13 @@ export default function SkillsView({ data, session, onRefresh, onToggleSkill, no
   const [activeId, setActiveId] = useState<string>(data.skills[0]?.id || "");
   const [detail, setDetail] = useState<Skill | null>(null);
   const [showCreate, setShowCreate] = useState(false);
+  const [limit, setLimit] = useState(120);
   const [form, setForm] = useState({ name: "", category: "通用科研工具", author: "", description: "", tags: "", body: "" });
   const fileRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    setLimit(120);
+  }, [query, category]);
 
   useEffect(() => {
     if (!activeId && data.skills[0]) setActiveId(data.skills[0].id);
@@ -81,16 +86,6 @@ export default function SkillsView({ data, session, onRefresh, onToggleSkill, no
     }
   }
 
-  async function importHostSkills() {
-    try {
-      const r = await post<{ scanned: number; imported: number; updated: number; skipped: number }>("/api/skills/import-host");
-      notify(`已扫描 ${r.scanned} 个本机技能：新增 ${r.imported}，更新 ${r.updated}，已存在 ${r.skipped}`, "ok");
-      await onRefresh();
-    } catch (e: any) {
-      notify("导入本机技能失败：" + (e?.message || String(e)), "bad");
-    }
-  }
-
   async function forkSkill(id: string) {
     try {
       const r = await post<{ skill: Skill }>(`/api/skills/${id}/fork`);
@@ -126,7 +121,6 @@ export default function SkillsView({ data, session, onRefresh, onToggleSkill, no
           </p>
         </div>
         <div className="head-actions">
-          <button className="btn" onClick={importHostSkills} title="扫描本机 DSH / Agent / Claude / Codex / OpenCode 技能目录">导入本机技能</button>
           <button className="btn" onClick={() => fileRef.current?.click()}>上传技能包</button>
           <input
             ref={fileRef}
@@ -144,7 +138,7 @@ export default function SkillsView({ data, session, onRefresh, onToggleSkill, no
       </div>
 
       <div className="banner">
-        Skill 是封装好、可被 Agent 调用的独立能力单元；<b>按对话挂载</b>，全部技能都包含在软件内，不分免费/收费。首次打开会自动导入本机已有的 Agent 技能，也可手动点「导入本机技能」；内置技能只读，可「另存为我的」再改。
+        软件内置完整生信技能库（{data.total} 条）：基因组与变异、单细胞与空间、转录组与表达、蛋白结构、药物发现、临床医学、文献写作等。全部技能可直接挂载，不分免费/收费；内置技能只读，可「另存为我的」再改。
       </div>
 
       {showCreate && (
@@ -188,7 +182,7 @@ export default function SkillsView({ data, session, onRefresh, onToggleSkill, no
             ))}
           </div>
           <div className="skill-list">
-            {filtered.map((s) => (
+            {filtered.slice(0, limit).map((s) => (
               <div key={s.id} className={"skill-row" + (s.id === activeId ? " active" : "")} onClick={() => setActiveId(s.id)}>
                 <input
                   type="checkbox"
@@ -213,6 +207,11 @@ export default function SkillsView({ data, session, onRefresh, onToggleSkill, no
               </div>
             ))}
             {filtered.length === 0 && <div className="empty">没有匹配的技能。</div>}
+            {filtered.length > limit && (
+              <button className="btn" style={{ margin: "8px auto", display: "block" }} onClick={() => setLimit((v) => v + 240)}>
+                加载更多（已显示 {Math.min(limit, filtered.length)} / {filtered.length}）
+              </button>
+            )}
           </div>
         </div>
 

@@ -47,6 +47,7 @@ cd ..\server
 python -m pip install pyinstaller
 python -m PyInstaller --noconfirm --clean --onefile --name ycfs-backend `
   --add-data "..\web\dist;web\dist" `
+  --add-data "app\data;app\data" `
   --collect-all uvicorn --collect-all fastapi --collect-all starlette `
   --collect-submodules app --hidden-import multipart run_server.py
 

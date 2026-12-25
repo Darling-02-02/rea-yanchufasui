@@ -15,6 +15,7 @@ import EnvsView from "./components/EnvsView";
 import CoderView from "./components/CoderView";
 import FilesView from "./components/FilesView";
 import OrchestrationView from "./components/OrchestrationView";
+import McpView from "./components/McpView";
 import LiteratureView from "./components/LiteratureView";
 import TasksView from "./components/TasksView";
 import UsageView from "./components/UsageView";
@@ -125,6 +126,14 @@ export const PLUGINS: WorkbenchPlugin[] = [
     order: 45,
     description: "多 Agent 并行/串行编排（DSH / Codex / Claude / OpenCode）",
     render: (c: PluginCtx) => <OrchestrationView notify={c.notify} />,
+  },
+  {
+    id: "mcp",
+    label: "MCP",
+    icon: "⊛",
+    order: 47,
+    description: "生信 MCP 服务器与工具（PubMed / GEO / Ensembl / UniProt / PDB / KEGG …）",
+    render: (c: PluginCtx) => <McpView notify={c.notify} />,
   },
   {
     id: "files",

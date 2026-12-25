@@ -6,8 +6,8 @@ import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import config
-from .seed import SEED_LEDGER, SEED_PROMPTS, SEED_SKILLS, SEED_TASKS
+from . import config, skill_library
+from .seed import SEED_LEDGER, SEED_PROMPTS, SEED_TASKS
 
 
 def now() -> str:
@@ -246,25 +246,8 @@ def init_db() -> None:
         conn.execute("UPDATE users SET balance=0.0 WHERE id=?", (user["id"],))
         for kind, amount, note in SEED_LEDGER:
             add_ledger(conn, user["id"], kind, amount, note)
-    # skills
-    if not conn.execute("SELECT 1 FROM skills LIMIT 1").fetchone():
-        for s in SEED_SKILLS:
-            sid = "skill-" + s["name"]
-            conn.execute(
-                "INSERT INTO skills(id,name,category,author,builtin,price,tags,description,body,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)",
-                (
-                    sid,
-                    s["name"],
-                    s["category"],
-                    s["author"],
-                    int(s.get("builtin", 0)),
-                    float(s.get("price", 0)),
-                    json.dumps(s.get("tags", []), ensure_ascii=False),
-                    s["description"],
-                    s["body"],
-                    now(),
-                ),
-            )
+    # skills: the bundled bioinformatics library (2436 skills, all included)
+    skill_library.sync(conn)
     # prompts
     if not conn.execute("SELECT 1 FROM prompts LIMIT 1").fetchone():
         for p in SEED_PROMPTS:

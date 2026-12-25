@@ -451,3 +451,12 @@ input[type="checkbox"] { accent-color: var(--accent); }
   .form-grid, .form-row { grid-template-columns: 1fr; }
   .prompt-layout { grid-template-columns: 1fr; }
 }
+
+/* MCP */
+.mcp-server { border: 1px solid var(--line2); border-radius: 6px; padding: 8px 10px; margin-bottom: 8px; display: flex; flex-direction: column; gap: 4px; }
+.mcp-tools { display: flex; flex-direction: column; gap: 6px; max-height: 52vh; overflow: auto; }
+.mcp-tool { text-align: left; border: 1px solid var(--line2); background: var(--panel2); border-radius: 6px; padding: 7px 9px; display: flex; flex-direction: column; gap: 2px; }
+.mcp-tool:hover { border-color: var(--accent); }
+.mcp-tool.on { border-color: var(--accent); background: var(--accent-soft); }
+.mcp-tool b { font-size: 12.5px; }
+.mcp-tool small { color: var(--dim); font-size: 11px; line-height: 1.45; }
