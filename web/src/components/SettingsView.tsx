@@ -22,7 +22,7 @@ type Props = {
   notify: (text: string, type?: ToastItem["type"]) => void;
 };
 
-export default function SettingsView({ user, models, settings, prompts, onRefreshMeta, onRefreshUser, notify }: Props) {
+export default function SettingsView({ user, models, settings, prompts = [], onRefreshMeta, onRefreshUser, notify }: Props) {
   const [form, setForm] = useState({
     default_model: settings.default_model || "group/smart-split",
     default_compute: settings.default_compute || "local",

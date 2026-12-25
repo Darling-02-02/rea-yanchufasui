@@ -63,7 +63,7 @@ export default function App() {
     setComputes(m.computes);
     setDefaultModel(m.default);
     setSettings(st.settings);
-    setPrompts(st.prompts);
+    setPrompts(st.prompts ?? []);
   }, []);
 
   useEffect(() => {
