@@ -3,12 +3,12 @@
   "note": "仅默认模型来自 2026-12 运行时观察；其余为演示用占位，不代表原站真实列表",
   "default": "deepseek-v4.1-flash",
   "models": [
-    { "id": "deepseek-v4.1-flash", "label": "deepseek-v4.1-flash", "vendor": "Biomamba服务器", "discount": "5 折", "observed": true },
-    { "id": "deepseek-v4.1", "label": "deepseek-v4.1（示例）", "vendor": "Biomamba服务器", "discount": "示例", "observed": false },
+    { "id": "deepseek-v4.1-flash", "label": "deepseek-v4.1-flash", "vendor": "本机 Magpie", "discount": "5 折", "observed": true },
+    { "id": "deepseek-v4.1", "label": "deepseek-v4.1（示例）", "vendor": "本机 Magpie", "discount": "示例", "observed": false },
     { "id": "gpt-6.2-astra", "label": "gpt-6.2-astra（示例）", "vendor": "自带 Key 示例", "discount": "示例", "observed": false }
   ],
   "computes": [
-    { "id": "biomamba", "label": "Biomamba服务器", "note": "平台主机 · Python / R" },
+    { "id": "local", "label": "本机 Magpie", "note": "本地路由 · Python / R" },
     { "id": "personal", "label": "我的远程服务器", "note": "SSH · 需在设置中配置" }
   ]
 }

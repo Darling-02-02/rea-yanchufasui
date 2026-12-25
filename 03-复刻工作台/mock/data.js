@@ -203,14 +203,14 @@ window.REA_MOCK = {
       {
         "id": "deepseek-v4.1-flash",
         "label": "deepseek-v4.1-flash",
-        "vendor": "Biomamba服务器",
+        "vendor": "本机 Magpie",
         "discount": "5 折",
         "observed": true
       },
       {
         "id": "deepseek-v4.1",
         "label": "deepseek-v4.1（示例）",
-        "vendor": "Biomamba服务器",
+        "vendor": "本机 Magpie",
         "discount": "示例",
         "observed": false
       },
@@ -224,9 +224,9 @@ window.REA_MOCK = {
     ],
     "computes": [
       {
-        "id": "biomamba",
-        "label": "Biomamba服务器",
-        "note": "平台主机 · Python / R"
+        "id": "local",
+        "label": "本机 Magpie",
+        "note": "本地路由 · Python / R"
       },
       {
         "id": "personal",
@@ -370,7 +370,7 @@ window.REA_MOCK = {
         "id": "bulk-rna-seq-deseq2",
         "name": "bulk-rna-seq-deseq2",
         "category": "转录组与表达",
-        "author": "Biomamba",
+        "author": "内置",
         "builtin": true,
         "price": 0,
         "tags": [
@@ -384,7 +384,7 @@ window.REA_MOCK = {
         "id": "scrna-qc-cluster",
         "name": "scrna-qc-cluster",
         "category": "单细胞与空间",
-        "author": "Biomamba",
+        "author": "内置",
         "builtin": true,
         "price": 0,
         "tags": [
@@ -399,7 +399,7 @@ window.REA_MOCK = {
         "id": "genome-assembly-annotation",
         "name": "genome-assembly-annotation",
         "category": "基因组与变异",
-        "author": "Biomamba",
+        "author": "内置",
         "builtin": true,
         "price": 12,
         "tags": [

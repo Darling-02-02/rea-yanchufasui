@@ -312,7 +312,7 @@ table.tbl tr.on td{background:var(--accent-soft)}
     sessions: clone(DATA.sessions?.sessions || []),
     currentSessionId: DATA.sessions?.sessions?.[0]?.id || null,
     model: DATA.models?.default || "deepseek-v4.1-flash",
-    compute: "biomamba",
+    compute: "local",
     agentAuto: false,
     selectedSkills: new Set(["bulk-rna-seq-deseq2", "scrna-qc-cluster", "literature-evidence-check"]),
     activeSkillId: DATA.skills?.skills?.[0]?.id || null,
@@ -603,7 +603,7 @@ table.tbl tr.on td{background:var(--accent-soft)}
     const wrap = h("div", { class: "msg" + (isUser ? " user" : "") });
     wrap.append(h("div", { class: "who" }, isUser ? "你" : "B"));
     const bubble = h("div", { class: "bubble" });
-    const meta = h("div", { class: "meta" }, isUser ? "你" : "Biomamba 科研助手" + (m.model ? " · " + m.model : ""));
+    const meta = h("div", { class: "meta" }, isUser ? "你" : "生信科研助手" + (m.model ? " · " + m.model : ""));
     bubble.append(meta);
     let thinkingWrap = null, thinkingPre = null;
     if (!isUser && (m.thinking || m.streaming)) {

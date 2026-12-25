@@ -326,7 +326,7 @@ export default function ChatView(props: Props) {
               <div className="avatar">{m.role === "user" ? "你" : "B"}</div>
               <div className="bubble">
                 <div className="msg-meta">
-                  {m.role === "user" ? "你" : "Biomamba 科研助手"}
+                  {m.role === "user" ? "你" : "生信科研助手"}
                   {m.model ? " · " + m.model : ""}
                 </div>
                 {m.role === "assistant" && (m.thinking || (running && !m.content)) && (

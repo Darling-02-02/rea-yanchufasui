@@ -200,7 +200,7 @@ window.REA_SCENES = [
   },
   {
     "id": "billing",
-    "name": "Biomamba_bit",
+    "name": "用量",
     "icon": "◉",
     "description": "余额、消费分类与账单流水",
     "cols": 12,

@@ -40,7 +40,7 @@ node tools/serve.mjs     # http://127.0.0.1:4173/
 | 代码者 | `coder` + `notebook` | 多语言编辑器、运行模拟、Notebook 单元运行/保存/复验 |
 | 文献速递 | `lit` + `lit-report` | 新建检索、报告卡片、证据边界、下载 Markdown、转入会话 |
 | 任务 | `tasks` + `task-live` | 状态表、实时日志、停止/删除、1.5s 轮询说明 |
-| Biomamba_bit | `bit` + `bit-usage` | 余额 10.00 bit、消费分类、流水与计费类型 |
+| 用量 | `bit` + `bit-usage` | Magpie 调用记录、分类与 token 用量（不计费） |
 
 ## 设计约束
 
