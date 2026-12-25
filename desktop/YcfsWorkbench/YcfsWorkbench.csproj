@@ -20,4 +20,8 @@
     <None Update="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <ItemGroup Condition="Exists('..\..\server\dist\ycfs-backend.exe')">
+    <None Include="..\..\server\dist\ycfs-backend.exe" Link="ycfs-backend.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

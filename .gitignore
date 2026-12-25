@@ -5,7 +5,10 @@ desktop/**/bin/
 desktop/**/obj/
 desktop/**/publish/
 desktop/dist-installer/
-desktop/install-test/
+desktop/install-test*/
+server/build/
+server/dist/
+server/*.spec
 dsh-external/
 *.user
 __pycache__/

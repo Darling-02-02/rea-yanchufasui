@@ -1111,6 +1111,5 @@ def get_usage(user=Depends(auth.current_user), conn=Depends(get_conn)):
 # --------------------------------------------------------------------------
 # static frontend (if built)
 # --------------------------------------------------------------------------
-_WEB_DIST = config.BASE_DIR.parent / "web" / "dist"
-if _WEB_DIST.exists():
-    app.mount("/", StaticFiles(directory=str(_WEB_DIST), html=True), name="web")
+if config.WEB_DIST.exists():
+    app.mount("/", StaticFiles(directory=str(config.WEB_DIST), html=True), name="web")

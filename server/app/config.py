@@ -1,8 +1,17 @@
 import os
+import sys
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent.parent  # server/
-DATA_DIR = Path(os.environ.get("YCFS_DATA_DIR", str(BASE_DIR / "data"))).resolve()
+FROZEN = bool(getattr(sys, "frozen", False))
+if FROZEN:
+    BASE_DIR = Path(getattr(sys, "_MEIPASS", Path(sys.executable).parent))
+    WEB_DIST = BASE_DIR / "web" / "dist"
+    _default_data = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "YcfsWorkbench" / "data"
+else:
+    BASE_DIR = Path(__file__).resolve().parent.parent  # server/
+    WEB_DIST = BASE_DIR.parent / "web" / "dist"
+    _default_data = BASE_DIR / "data"
+DATA_DIR = Path(os.environ.get("YCFS_DATA_DIR", str(_default_data))).resolve()
 DB_PATH = DATA_DIR / "app.db"
 WORKSPACES_DIR = DATA_DIR / "workspaces"
 ENVS_DIR = DATA_DIR / "envs"
