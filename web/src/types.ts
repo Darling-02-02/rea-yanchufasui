@@ -46,12 +46,22 @@ export type SkillsBundle = {
   skills: Skill[];
 };
 
+export type AgentInfo = {
+  id: string;
+  label: string;
+  available: boolean;
+  hint?: string;
+  path?: string;
+};
+
 export type ModelInfo = {
   id: string;
   label: string;
   owned_by?: string;
   context?: number;
   discount?: string;
+  available?: boolean;
+  hint?: string;
 };
 
 export type ComputeInfo = {

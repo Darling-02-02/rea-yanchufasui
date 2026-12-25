@@ -18,7 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import auth, config, db, llm, pubmed, sandbox
+from . import agents, auth, config, db, llm, pubmed, sandbox
 
 app = FastAPI(title=config.APP_NAME, version=config.APP_VERSION)
 
@@ -50,6 +50,16 @@ def get_conn():
 @app.on_event("startup")
 async def _startup():
     db.init_db()
+    conn = db.connect()
+    try:
+        ids = agents.agent_ids()
+        row = conn.execute("SELECT value FROM settings WHERE key='default_model'").fetchone()
+        if row and row["value"] not in ids:
+            conn.execute("UPDATE settings SET value='dsh' WHERE key='default_model'")
+        conn.execute(f"UPDATE sessions SET model='dsh' WHERE model NOT IN ({','.join('?' for _ in ids)})", ids)
+        conn.commit()
+    finally:
+        conn.close()
 
 
 # --------------------------------------------------------------------------
@@ -107,16 +117,18 @@ async def _run_chat(state: dict[str, Any], session_id: str, user_id: int, assist
         ).fetchall()
         history = [{"role": r["role"], "content": r["content"]} for r in rows if r["content"].strip()]
         history = history[-24:]
-        messages = [{"role": "system", "content": system_prompt}] + history
-        _append(state, "status", {"phase": "started", "model": model})
-        async for ev in llm.stream_chat(messages, model):
-            if ev["type"] == "thinking":
-                full_thinking += ev["data"]
-                _append(state, "thinking", ev["data"])
-            elif ev["type"] == "content":
+        agent_id = model if model in agents.agent_ids() else "dsh"
+        _append(state, "status", {"phase": "started", "agent": agent_id})
+        last_user = next((m["content"] for m in reversed(history) if m["role"] == "user"), "")
+        prompt = (system_prompt.strip() + "\n\n" + last_user) if system_prompt.strip() else last_user
+        async for ev in agents.stream_agent(agent_id, prompt, _workspace(session_id)):
+            if ev["type"] == "content":
                 full_content += ev["data"]
                 _append(state, "content", ev["data"])
-            elif ev["type"] == "usage":
+            elif ev["type"] == "error":
+                error = ev["data"]
+                _append(state, "error", ev["data"])
+            elif ev["type"] == "done":
                 usage = ev["data"]
         state["status"] = "done"
     except asyncio.CancelledError:
@@ -258,17 +270,58 @@ def auth_logout(request: Request, response: Response, conn=Depends(get_conn)):
 # --------------------------------------------------------------------------
 # models / settings / prompts
 # --------------------------------------------------------------------------
+@app.get("/api/agents")
+def get_agents(user=Depends(auth.current_user)):
+    return {"ok": True, "agents": agents.list_agents()}
+
+
 @app.get("/api/models")
 async def models(user=Depends(auth.current_user), conn=Depends(get_conn)):
-    ms = await llm.list_models()
-    default = db.get_setting(conn, "default_model", config.MAGPIE_MODEL)
+    alist = agents.list_agents()
+    ms = [
+        {"id": a["id"], "label": a["label"], "owned_by": "agent", "available": a["available"], "hint": a["hint"]}
+        for a in alist
+    ]
+    default = db.get_setting(conn, "default_model", "dsh")
+    if default not in [m["id"] for m in ms]:
+        default = "dsh"
     return {"ok": True, "default": default, "models": ms, "computes": config.COMPUTES}
+
+
+@app.post("/api/orchestrate")
+async def orchestrate(payload: dict = Body(...), user=Depends(auth.current_user), conn=Depends(get_conn)):
+    goal = str(payload.get("goal", "")).strip()
+    if not goal:
+        raise HTTPException(status_code=400, detail="编排目标不能为空")
+    requested = payload.get("agents") or []
+    ids = [str(x) for x in requested if str(x) in agents.agent_ids()][:4]
+    if not ids:
+        raise HTTPException(status_code=400, detail="至少选择一个 Agent")
+    mode = "sequential" if str(payload.get("mode")) == "sequential" else "parallel"
+    run_id = "orch-" + secrets.token_hex(6)
+    ws = config.WORKSPACES_DIR / run_id
+    ws.mkdir(parents=True, exist_ok=True)
+    if mode == "sequential":
+        results = []
+        context = ""
+        for aid in ids:
+            prompt = goal if not context else goal + "\n\n## 前序 Agent 输出（供参考）\n" + context[-20000:]
+            r = await agents.run_agent(aid, prompt, ws, timeout=600)
+            results.append(r)
+            context += f"\n\n### {r['label']}\n{r['output'][-12000:]}"
+    else:
+        results = list(await asyncio.gather(*[agents.run_agent(aid, goal, ws, timeout=600) for aid in ids]))
+    for r in results:
+        db.add_usage(conn, user["id"], "agent_call", json.dumps({
+            "agent": r["agent"], "ok": r["ok"], "output_len": len(r["output"]), "exit_code": r["exit_code"],
+        }, ensure_ascii=False))
+    return {"ok": True, "run_id": run_id, "mode": mode, "workspace": str(ws), "results": results}
 
 
 @app.get("/api/settings")
 def get_settings(user=Depends(auth.current_user), conn=Depends(get_conn)):
     settings = {
-            "default_model": db.get_setting(conn, "default_model", config.MAGPIE_MODEL),
+            "default_model": db.get_setting(conn, "default_model", "dsh"),
             "default_compute": db.get_setting(conn, "default_compute", "local"),
             "pubmed_email": db.get_setting(conn, "pubmed_email", config.PUBMED_EMAIL),
         }
@@ -368,7 +421,7 @@ def list_sessions(user=Depends(auth.current_user), conn=Depends(get_conn)):
 @app.post("/api/sessions")
 def create_session(payload: dict = Body(default={}), user=Depends(auth.current_user), conn=Depends(get_conn)):
     sid = "s-" + secrets.token_urlsafe(12)
-    model = payload.get("model") or db.get_setting(conn, "default_model", config.MAGPIE_MODEL)
+    model = payload.get("model") or db.get_setting(conn, "default_model", "dsh")
     compute = payload.get("compute") or db.get_setting(conn, "default_compute", "local")
     title = payload.get("title") or "新对话"
     ts = db.now()
@@ -434,7 +487,7 @@ async def chat_send(payload: dict = Body(...), user=Depends(auth.current_user), 
     row = _get_session(conn, session_id, user["id"])
     if any(s["session_id"] == session_id and not s["done"] for s in RUNS.values()):
         raise HTTPException(status_code=409, detail="该会话已有回复正在生成，请稍候或先停止")
-    model = str(payload.get("model") or row["model"] or config.MAGPIE_MODEL)
+    model = str(payload.get("model") or row["model"] or "dsh")
     compute = str(payload.get("compute") or row["compute"] or "local")
     agent_auto = bool(payload.get("agent_auto", bool(row["agent_auto"])))
     skills = payload.get("skills")
@@ -1102,7 +1155,8 @@ def get_usage(user=Depends(auth.current_user), conn=Depends(get_conn)):
         items.append({"id": r["id"], "kind": r["kind"], "detail": detail, "created_at": r["created_at"]})
     return {
         "ok": True,
-        "magpie": {"base_url": config.MAGPIE_BASE_URL, "default_model": db.get_setting(conn, "default_model", config.MAGPIE_MODEL)},
+        "agents": agents.list_agents(),
+        "default_agent": db.get_setting(conn, "default_model", "dsh"),
         "calls": len(items),
         "items": items,
     }

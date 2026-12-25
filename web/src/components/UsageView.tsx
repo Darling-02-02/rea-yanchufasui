@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { api } from "../api";
-import type { ToastItem } from "../types";
+import type { AgentInfo, ToastItem } from "../types";
 
 type UsageDetail = {
   model?: string;
@@ -17,13 +17,15 @@ type UsageDetail = {
 type UsageItem = { id: number; kind: string; detail: UsageDetail; created_at: string };
 type UsageResponse = {
   ok: boolean;
-  magpie: { base_url: string; default_model: string };
+  agents: AgentInfo[];
+  default_agent: string;
   calls: number;
   items: UsageItem[];
 };
 
 const KIND_LABEL: Record<string, string> = {
-  model_call: "模型调用",
+  model_call: "Agent 调用",
+  agent_call: "编排调用",
   task_compute: "代码任务",
 };
 
@@ -62,15 +64,15 @@ export default function UsageView({ notify }: { notify: (text: string, type?: To
     <div className="page">
       <div className="page-head">
         <div>
-          <h2>模型用量</h2>
-          <p className="muted">模型直接走你自己的 Magpie 本地路由，这里按调用记录 token 用量。</p>
+          <h2>Agent 用量</h2>
+          <p className="muted">DSH / Codex / Claude / OpenCode 等 Agent 直接以本地 CLI 运行，这里记录调用与输出。</p>
         </div>
         <button className="btn" onClick={load} disabled={loading}>{loading ? "刷新中…" : "刷新"}</button>
       </div>
 
       <div className="stat-grid">
-        <div className="stat-card"><span className="stat-k">Magpie 接口</span><b className="mono">{data?.magpie.base_url || "—"}</b><small>OpenAI 兼容 /v1</small></div>
-        <div className="stat-card"><span className="stat-k">默认模型</span><b>{data?.magpie.default_model || "group/smart-split"}</b><small>可在设置中切换</small></div>
+        <div className="stat-card"><span className="stat-k">Agent 运行时</span><b>{(data?.agents || []).filter((a) => a.available).length} / {(data?.agents || []).length} 可用</b><small>{(data?.agents || []).filter((a) => a.available).map((a) => a.label).join(" · ") || "未检测到"}</small></div>
+        <div className="stat-card"><span className="stat-k">默认 Agent</span><b>{data?.default_agent || "dsh"}</b><small>可在设置中切换</small></div>
         <div className="stat-card"><span className="stat-k">记录调用</span><b>{totals.calls}</b><small>最近 100 条</small></div>
         <div className="stat-card"><span className="stat-k">Token 合计</span><b>{totals.prompt + totals.completion}</b><small>输入 {totals.prompt} · 输出 {totals.completion}</small></div>
       </div>
@@ -84,8 +86,8 @@ export default function UsageView({ notify }: { notify: (text: string, type?: To
               <tr key={x.id}>
                 <td className="muted">{x.created_at?.slice(5, 16).replace("T", " ")}</td>
                 <td><span className="chip">{KIND_LABEL[x.kind] || x.kind}</span></td>
-                <td>{x.detail?.model || x.detail?.language || "—"}</td>
-                <td className="mono">{x.detail?.content_len ?? "—"}</td>
+                <td>{(x.detail as any)?.model || (x.detail as any)?.agent || x.detail?.language || "—"}</td>
+                <td className="mono">{x.detail?.content_len ?? (x.detail as any)?.output_len ?? "—"}</td>
                 <td className="mono">{x.detail?.thinking_len ?? "—"}</td>
                 <td className="mono">{x.detail?.usage?.total_tokens ?? "—"}</td>
               </tr>
@@ -96,7 +98,7 @@ export default function UsageView({ notify }: { notify: (text: string, type?: To
       </div>
 
       <div className="banner">
-        说明：这里只记录调用元数据（模型、字符数、tokens）。Magpie 路由的费用由你自己的网关管理。
+        说明：这里只记录调用元数据（Agent、字符数、tokens）。各 Agent 自己的账号与费用由对应 CLI 管理。
       </div>
     </div>
   );

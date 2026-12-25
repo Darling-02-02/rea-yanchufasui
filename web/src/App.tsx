@@ -12,7 +12,7 @@ export default function App() {
   const [view, setView] = useState<ViewId>(DEFAULT_PLUGIN_ID);
   const [models, setModels] = useState<ModelInfo[]>([]);
   const [computes, setComputes] = useState<ComputeInfo[]>([]);
-  const [defaultModel, setDefaultModel] = useState("group/smart-split");
+  const [defaultModel, setDefaultModel] = useState("dsh");
   const [sessions, setSessions] = useState<Session[]>([]);
   const [currentSessionId, setCurrentSessionId] = useState("");
   const [skillsData, setSkillsData] = useState<SkillsBundle>({ total: 0, categories: [], skills: [] });
@@ -89,7 +89,7 @@ export default function App() {
             setCurrentSessionId(created.session.id);
           }
         }
-        setStatusText("已连接 · Magpie + PubMed");
+        setStatusText("已连接 · 多 Agent + PubMed");
       } catch (e: any) {
         if (!cancelled) {
           setStatusText("连接失败");
@@ -202,7 +202,7 @@ export default function App() {
         <div className="boot-card">
           <div className="logo big">◈</div>
           <h2>灵敏度加满的工作台</h2>
-          <p>正在连接 FastAPI 后端 / Magpie / PubMed…</p>
+          <p>正在连接 FastAPI 后端 / Agent CLI / PubMed…</p>
         </div>
       </div>
     );
@@ -232,8 +232,8 @@ export default function App() {
               <option key={t.id} value={t.id}>{t.label}</option>
             ))}
           </select>
-          <button className="balance-pill" title="模型走本地 Magpie 路由，不计费" onClick={() => setView("usage")}>
-            ◉ Magpie
+          <button className="balance-pill" title="已检测本地 Agent CLI，点击查看用量" onClick={() => setView("usage")}>
+            ◉ {models.length} 个 Agent
           </button>
           <span className="user-chip" title={user?.email || ""}>{user?.name || "未登录"}</span>
           <button className="ghost-btn" onClick={logout} title="退出当前账号">退出</button>
@@ -246,9 +246,9 @@ export default function App() {
         <span className="dot ok" /> {statusText}
         <span>场景：{active.label}</span>
         <span>会话：{currentSession?.title || "—"}</span>
-        <span>模型：{currentSession?.model || defaultModel}</span>
+        <span>Agent：{currentSession?.model || defaultModel}</span>
         <span>插件：{PLUGINS.length} 个已注册</span>
-        <span className="spacer">后端：FastAPI · 模型：Magpie · 文献：PubMed</span>
+        <span className="spacer">后端：FastAPI · Agent CLI · 文献：PubMed</span>
       </footer>
 
       <div className="toasts">

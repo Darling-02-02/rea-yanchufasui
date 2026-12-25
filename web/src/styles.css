@@ -285,6 +285,17 @@ input[type="checkbox"] { accent-color: var(--accent); }
 .more-ico { width: 34px; height: 34px; border-radius: 8px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); font-size: 18px; border: 1px solid var(--line); }
 .more-card p { margin: 0 0 8px; font-size: 12px; line-height: 1.7; }
 
+/* orchestration */
+.agent-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.agent-card { flex-direction: row; align-items: center; gap: 8px; margin: 0; padding: 8px 10px; border: 1px solid var(--line2); border-radius: 8px; background: rgba(255,255,255,.02); cursor: pointer; }
+.agent-card.on { border-color: var(--accent); background: var(--accent-soft); }
+.agent-card.off { opacity: .55; cursor: not-allowed; }
+.agent-card span:nth-child(2) { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+.agent-card b { font-size: 12.5px; color: var(--text); }
+.agent-card small { font-size: 10.5px; color: var(--dim); }
+.orch-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 10px; }
+.bad-text { color: var(--bad); }
+
 /* toasts */
 .toasts { position: fixed; right: 14px; bottom: 38px; z-index: 100; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
 .toast { max-width: 380px; background: var(--panel3); border: 1px solid var(--line); border-radius: 7px; padding: 7px 11px; font-size: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.45); }

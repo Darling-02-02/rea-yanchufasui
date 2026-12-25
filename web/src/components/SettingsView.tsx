@@ -144,7 +144,7 @@ export default function SettingsView({ user, models, settings, prompts = [], onR
             </>
           )}
           <div className="banner" style={{ marginTop: 12 }}>
-            后端：FastAPI + SQLite；模型：Magpie <code>http://127.0.0.1:3425/v1</code>；文献：NCBI PubMed E-utilities。
+            后端：FastAPI + SQLite；多 Agent：DSH / Codex / Claude / OpenCode 本地 CLI 适配；DSH 运行于隔离 home，并只读复用本机 ~/.dsh 的模型配置；文献：NCBI PubMed E-utilities。
           </div>
         </div>
       </div>

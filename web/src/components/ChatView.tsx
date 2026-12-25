@@ -313,7 +313,7 @@ export default function ChatView(props: Props) {
             <div className="empty chat-empty">
               <div className="big-ico">◈</div>
               <h3>从一个想法，开始你的分析</h3>
-              <p>描述研究问题，选择模型 / 算力 / 技能，发送后将通过 Magpie 流式返回。</p>
+              <p>描述研究问题，选择 Agent / 算力 / 技能，发送后由所选 Agent 流式返回。</p>
               <div className="example-row">
                 {["帮我规划一个 bulk RNA-seq 差异分析流程", "单细胞聚类 resolution 怎么选？", "解释一下这个技能的适用场景"].map((x) => (
                   <button key={x} className="chip-btn" onClick={() => setInput(x)}>{x}</button>
@@ -347,10 +347,12 @@ export default function ChatView(props: Props) {
         <div className="composer">
           <div className="ctrl-bar">
             <label className="ctrl-label">
-              模型
+              Agent
               <select value={model} onChange={(e) => changeModel(e.target.value)}>
                 {modelOptions.map((m) => (
-                  <option key={m.id} value={m.id}>{m.label || m.id}</option>
+                  <option key={m.id} value={m.id} disabled={m.available === false}>
+                    {m.label || m.id}{m.available === false ? "（不可用）" : ""}
+                  </option>
                 ))}
               </select>
             </label>

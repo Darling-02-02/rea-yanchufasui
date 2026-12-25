@@ -14,6 +14,7 @@ import SkillsView from "./components/SkillsView";
 import EnvsView from "./components/EnvsView";
 import CoderView from "./components/CoderView";
 import FilesView from "./components/FilesView";
+import OrchestrationView from "./components/OrchestrationView";
 import LiteratureView from "./components/LiteratureView";
 import TasksView from "./components/TasksView";
 import UsageView from "./components/UsageView";
@@ -60,10 +61,10 @@ export type WorkbenchPlugin = {
 export const PLUGINS: WorkbenchPlugin[] = [
   {
     id: "chat",
-    label: "灵敏度加满的工作台",
+    label: "对话",
     icon: "◈",
     order: 10,
-    description: "会话、Magpie 流式对话、技能挂载与自动执行",
+    description: "会话、多 Agent 流式对话、技能挂载与自动执行",
     render: (c: PluginCtx) => (
       <ChatView
         user={c.user}
@@ -118,6 +119,14 @@ export const PLUGINS: WorkbenchPlugin[] = [
     render: (c: PluginCtx) => <CoderView session={c.session} notify={c.notify} onRefreshUser={c.refreshUser} />,
   },
   {
+    id: "orchestrate",
+    label: "编排",
+    icon: "⇄",
+    order: 45,
+    description: "多 Agent 并行/串行编排（DSH / Codex / Claude / OpenCode）",
+    render: (c: PluginCtx) => <OrchestrationView notify={c.notify} />,
+  },
+  {
     id: "files",
     label: "文件",
     icon: "▢",
@@ -146,7 +155,7 @@ export const PLUGINS: WorkbenchPlugin[] = [
     label: "用量",
     icon: "◔",
     order: 80,
-    description: "Magpie 模型调用与 token 用量记录（不计费）",
+    description: "各 Agent 调用与用量记录",
     render: (c: PluginCtx) => <UsageView notify={c.notify} />,
   },
   {
