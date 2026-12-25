@@ -13,6 +13,7 @@ import asyncio
 import os
 import re
 import shutil
+import signal
 import time
 from pathlib import Path
 from typing import AsyncIterator
@@ -335,6 +336,29 @@ async def _drain(stream) -> str:
     return "".join(parts)
 
 
+async def _kill_tree(proc) -> None:
+    """Kill the wrapper and any grandchildren holding our pipes open."""
+    if os.name == "nt":
+        try:
+            helper = await asyncio.create_subprocess_exec(
+                "taskkill", "/F", "/T", "/PID", str(proc.pid),
+                stdout=asyncio.subprocess.DEVNULL,
+                stderr=asyncio.subprocess.DEVNULL,
+            )
+            await asyncio.wait_for(helper.wait(), timeout=5)
+        except Exception:
+            pass
+    else:
+        try:
+            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+        except Exception:
+            pass
+    try:
+        proc.kill()
+    except ProcessLookupError:
+        pass
+
+
 async def stream_agent(agent_id: str, prompt: str, cwd: Path, timeout: int = 300) -> AsyncIterator[dict]:
     cmd = _command(agent_id, prompt)
     if not cmd:
@@ -343,6 +367,7 @@ async def stream_agent(agent_id: str, prompt: str, cwd: Path, timeout: int = 300
     spec = AGENT_DEFS.get(agent_id, {})
     use_stdin = spec.get("stdin") in ("dash", "pipe")
     cwd.mkdir(parents=True, exist_ok=True)
+    new_session = os.name != "nt"
     proc = await asyncio.create_subprocess_exec(
         *cmd,
         cwd=str(cwd),
@@ -350,6 +375,7 @@ async def stream_agent(agent_id: str, prompt: str, cwd: Path, timeout: int = 300
         stdin=asyncio.subprocess.PIPE if use_stdin else None,
         stdout=asyncio.subprocess.PIPE,
         stderr=asyncio.subprocess.PIPE,
+        start_new_session=new_session,
     )
     if use_stdin and proc.stdin is not None:
         try:
@@ -365,26 +391,36 @@ async def stream_agent(agent_id: str, prompt: str, cwd: Path, timeout: int = 300
     err_task = asyncio.create_task(_drain(proc.stderr))
     started = time.perf_counter()
     error = None
+    err_text = ""
     try:
-        async with asyncio.timeout(timeout):
-            while True:
-                line = await proc.stdout.readline()
-                if not line:
-                    break
-                text = line.decode("utf-8", errors="replace")
-                if text.strip() == "Error: stdin is not a terminal":
-                    continue
-                yield {"type": "content", "data": text}
-            code = await proc.wait()
-    except TimeoutError:
         try:
-            proc.kill()
-        except ProcessLookupError:
-            pass
-        code = await proc.wait()
-        error = f"Agent 超时（{timeout}s）"
-        yield {"type": "error", "data": error}
-    err_text = await err_task
+            async with asyncio.timeout(timeout):
+                while True:
+                    line = await proc.stdout.readline()
+                    if not line:
+                        break
+                    text = line.decode("utf-8", errors="replace")
+                    if text.strip() == "Error: stdin is not a terminal":
+                        continue
+                    yield {"type": "content", "data": text}
+                code = await proc.wait()
+        except TimeoutError:
+            error = f"Agent 超时（{timeout}s）"
+            await _kill_tree(proc)
+            try:
+                code = await asyncio.wait_for(proc.wait(), timeout=5)
+            except TimeoutError:
+                code = None
+            yield {"type": "error", "data": error}
+        except asyncio.CancelledError:
+            await _kill_tree(proc)
+            raise
+    finally:
+        try:
+            err_text = await asyncio.wait_for(err_task, timeout=2)
+        except (TimeoutError, asyncio.CancelledError):
+            err_task.cancel()
+            err_text = ""
     if error is None and code != 0:
         tail = [ln.strip() for ln in err_text.splitlines() if ln.strip()]
         if tail:
