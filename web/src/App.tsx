@@ -201,7 +201,7 @@ export default function App() {
       <div className="center-screen">
         <div className="boot-card">
           <div className="logo big">◈</div>
-          <h2>生信工作台</h2>
+          <h2>灵敏度加满的工作台</h2>
           <p>正在连接 FastAPI 后端 / Magpie / PubMed…</p>
         </div>
       </div>
@@ -214,7 +214,7 @@ export default function App() {
         <div className="brand">
           <span className="logo">◈</span>
           <div>
-            <b>生信工作台</b>
+            <b>灵敏度加满的工作台</b>
             <small>生信分析 · 插件化工作台</small>
           </div>
         </div>

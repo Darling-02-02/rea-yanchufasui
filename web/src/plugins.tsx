@@ -60,7 +60,7 @@ export type WorkbenchPlugin = {
 export const PLUGINS: WorkbenchPlugin[] = [
   {
     id: "chat",
-    label: "生信工作台",
+    label: "灵敏度加满的工作台",
     icon: "◈",
     order: 10,
     description: "会话、Magpie 流式对话、技能挂载与自动执行",

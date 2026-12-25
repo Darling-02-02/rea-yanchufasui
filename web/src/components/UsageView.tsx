@@ -92,7 +92,7 @@ export default function UsageView({ notify }: { notify: (text: string, type?: To
             ))}
           </tbody>
         </table>
-        {(data?.items || []).length === 0 && <div className="empty">还没有调用记录。去「生信工作台」发一条消息，或运行一段代码。</div>}
+        {(data?.items || []).length === 0 && <div className="empty">还没有调用记录。去「灵敏度加满的工作台」发一条消息，或运行一段代码。</div>}
       </div>
 
       <div className="banner">

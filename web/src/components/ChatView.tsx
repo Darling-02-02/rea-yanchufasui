@@ -298,7 +298,7 @@ export default function ChatView(props: Props) {
       <section className="chat-main">
         <div className="chat-head">
           <div>
-            <b>{session?.title || "生信工作台"}</b>
+            <b>{session?.title || "灵敏度加满的工作台"}</b>
             <span className="muted small"> · {model} · {compute === "local" ? "本机" : compute}</span>
           </div>
           <div className="chat-head-right">

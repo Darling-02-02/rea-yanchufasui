@@ -47,7 +47,7 @@ partial class Form1
         this.ClientSize = new System.Drawing.Size(1280, 860);
         this.Controls.Add(this.webView);
         this.Name = "Form1";
-        this.Text = "生信工作台";
+        this.Text = "灵敏度加满的工作台";
         ((System.ComponentModel.ISupportInitialize)(this.webView)).EndInit();
         this.ResumeLayout(false);
     }

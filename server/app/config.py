@@ -15,7 +15,7 @@ PUBMED_EMAIL = os.environ.get("PUBMED_EMAIL", "ycfs-replica@example.com")
 PUBMED_TOOL = os.environ.get("PUBMED_TOOL", "ycfs-replica")
 ADMIN_EMAIL = os.environ.get("YCFS_ADMIN_EMAIL", "").strip().lower()
 
-APP_NAME = "Bioinformatics Workbench"
+APP_NAME = "灵敏度加满的工作台"
 APP_VERSION = "0.1.0"
 
 DEFAULT_MODELS = [

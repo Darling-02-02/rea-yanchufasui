@@ -6,8 +6,8 @@
     <Nullable>enable</Nullable>
     <UseWindowsForms>true</UseWindowsForms>
     <ImplicitUsings>enable</ImplicitUsings>
-    <AssemblyTitle>生信工作台</AssemblyTitle>
-    <Product>生信工作台</Product>
+    <AssemblyTitle>灵敏度加满的工作台</AssemblyTitle>
+    <Product>灵敏度加满的工作台</Product>
     <Version>0.1.0</Version>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>

@@ -63,7 +63,7 @@ public partial class Form1 : Form
                 {
                     var hint = $"""
                         <html><meta charset="utf-8"><body style="font:15px/1.7 system-ui;background:#0b1220;color:#e2e8f0;padding:36px">
-                        <h2>生信工作台暂时连不上</h2>
+                        <h2>灵敏度加满的工作台暂时连不上</h2>
                         <p>目标地址：<code>{System.Net.WebUtility.HtmlEncode(ResolveUrl())}</code></p>
                         <p>请先启动本地后端，或检查网络。启动后按 <b>F5</b> 重试。</p>
                         <p style="color:#8fa3bf">错误：{System.Net.WebUtility.HtmlEncode(e.WebErrorStatus.ToString())}</p>
@@ -76,7 +76,7 @@ public partial class Form1 : Form
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "WebView2 初始化失败：\n" + ex.Message, "生信工作台", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(this, "WebView2 初始化失败：\n" + ex.Message, "灵敏度加满的工作台", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 

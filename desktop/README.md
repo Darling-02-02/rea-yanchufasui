@@ -1,4 +1,4 @@
-# desktop · 生信工作台 Windows 客户端
+# desktop · 灵敏度加满的工作台 Windows 客户端
 
 这是一个 **.NET 9 + WinForms + WebView2** 的原生桌面壳，不使用 Electron。
 

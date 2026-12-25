@@ -52,7 +52,7 @@ npm run dev   # http://127.0.0.1:5173/ ，/api 代理到 8000
 desktop\dist-installer\YcfsWorkbench-Setup-0.1.0.exe
 ```
 
-或者从 GitHub Release 下载。安装后打开「生信工作台」，它加载与网页端完全相同的前端地址（默认 `http://127.0.0.1:8000/`，可在 `appsettings.json` 改）。详见 [`desktop/README.md`](desktop/README.md)。
+或者从 GitHub Release 下载。安装后打开「灵敏度加满的工作台」，它加载与网页端完全相同的前端地址（默认 `http://127.0.0.1:8000/`，可在 `appsettings.json` 改）。详见 [`desktop/README.md`](desktop/README.md)。
 
 ### B. MOCK 复刻工作台（零依赖）
 
