@@ -272,20 +272,24 @@ def auth_logout(request: Request, response: Response, conn=Depends(get_conn)):
 # --------------------------------------------------------------------------
 @app.get("/api/agents")
 def get_agents(user=Depends(auth.current_user)):
-    return {"ok": True, "agents": agents.list_agents()}
+    alist = agents.list_agents()
+    return {"ok": True, "agents": alist, "detected": sum(1 for a in alist if a["available"])}
 
 
 @app.get("/api/models")
 async def models(user=Depends(auth.current_user), conn=Depends(get_conn)):
     alist = agents.list_agents()
+    # Only agents actually installed on this host are offered in the picker.
+    detected = [a for a in alist if a["available"]]
+    source = detected or alist
     ms = [
         {"id": a["id"], "label": a["label"], "owned_by": "agent", "available": a["available"], "hint": a["hint"]}
-        for a in alist
+        for a in source
     ]
     default = db.get_setting(conn, "default_model", "dsh")
     if default not in [m["id"] for m in ms]:
-        default = "dsh"
-    return {"ok": True, "default": default, "models": ms, "computes": config.COMPUTES}
+        default = detected[0]["id"] if detected else "dsh"
+    return {"ok": True, "default": default, "models": ms, "detected": len(detected), "computes": config.COMPUTES}
 
 
 @app.post("/api/orchestrate")

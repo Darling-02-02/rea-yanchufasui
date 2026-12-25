@@ -43,7 +43,7 @@ npm install
 npm run dev   # http://127.0.0.1:5173/ ，/api 代理到 8000
 ```
 
-要求：Python 3.10+、Node 18+（仅构建/开发）；至少一个本地 Agent CLI 可用（`dsh` / `codex` / `claude` / `opencode`）。DSH 适配器使用隔离 `DSH_HOME`，并只读复用本机 `~/.dsh` 的模型配置与凭据。
+要求：Python 3.10+、Node 18+（仅构建/开发）；工作台会自动扫描主机 PATH 与常见安装目录，识别已安装的 Agent CLI（DSH / Codex / Claude / Qoder / OpenCode / Gemini / Qwen / Copilot / Cursor / Aider / Goose / Crush / Droid），无需手工配置。DSH 适配器使用隔离 `DSH_HOME`，并只读复用本机 `~/.dsh` 的模型配置与凭据。
 详见 [`05-真实复刻系统.md`](05-真实复刻系统.md)。
 
 ### C. Windows 桌面客户端（原生 WebView2 安装包）

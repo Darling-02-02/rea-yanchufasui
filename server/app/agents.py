@@ -1,9 +1,12 @@
-"""Multi-agent adapters.
+"""Multi-agent adapters with host auto-discovery.
 
-Each agent is a CLI that can run a prompt non-interactively. The adapters never
-write to the desktop DSH home: DSH runs with an isolated DSH_HOME under our data
-dir. To make that isolated home usable, the user's existing DSH model config and
-credentials are copied in read-only (see ``_bootstrap_dsh_home``).
+The workbench does not hard-code which agents exist: at request time it scans
+PATH (plus common install directories that an Explorer-launched app may miss)
+for known agent CLIs and reports what is actually installed.
+
+DSH never runs against the desktop home: it gets an isolated DSH_HOME under our
+data dir, and the user's existing DSH model config and credentials are copied in
+read-only (see ``_bootstrap_dsh_home``).
 """
 
 import asyncio
@@ -17,34 +20,101 @@ from typing import AsyncIterator
 from . import config
 
 
+# Which prompt transport each CLI understands:
+#   "dash"  -> pass ``-`` as the prompt argument and write the prompt to stdin
+#   "pipe"  -> no prompt argument; write the prompt to stdin
+#   None    -> pass the prompt as the last argument
 AGENT_DEFS = {
     "dsh": {
         "label": "DeepSeek Harness",
-        "bin": "dsh",
+        "bins": ["dsh"],
         "args": ["headless", "--approval-policy", "never"],
+        "stdin": "dash",
         "hint": "dsh headless（隔离 DSH_HOME，只读复用本机模型配置）",
-        "stdin": True,
     },
     "codex": {
         "label": "Codex",
-        "bin": "codex",
+        "bins": ["codex"],
         "args": ["exec", "--skip-git-repo-check", "--dangerously-bypass-approvals-and-sandbox"],
-        "hint": "codex exec（工作目录为独立会话目录）",
-        "stdin": False,
+        "stdin": "dash",
+        "hint": "codex exec（stdin 传提示词）",
     },
     "claude": {
         "label": "Claude",
-        "bin": "claude",
+        "bins": ["claude"],
         "args": ["-p", "--permission-mode", "bypassPermissions"],
-        "hint": "claude -p（工作目录为独立会话目录）",
-        "stdin": False,
+        "stdin": "pipe",
+        "hint": "claude -p（stdin 传提示词）",
+    },
+    "qoder": {
+        "label": "Qoder",
+        "bins": ["qoder", "qodercli"],
+        "args": ["-p", "--permission-mode", "bypass_permissions"],
+        "stdin": None,
+        "hint": "qoder -p（非交互）",
     },
     "opencode": {
         "label": "OpenCode",
-        "bin": "opencode",
+        "bins": ["opencode"],
         "args": ["run"],
+        "stdin": None,
         "hint": "opencode run",
-        "stdin": False,
+    },
+    "gemini": {
+        "label": "Gemini CLI",
+        "bins": ["gemini"],
+        "args": ["-p"],
+        "stdin": None,
+        "hint": "gemini -p",
+    },
+    "qwen": {
+        "label": "Qwen Code",
+        "bins": ["qwen"],
+        "args": ["-p"],
+        "stdin": None,
+        "hint": "qwen -p",
+    },
+    "copilot": {
+        "label": "GitHub Copilot CLI",
+        "bins": ["copilot"],
+        "args": ["-p", "--allow-all-tools"],
+        "stdin": None,
+        "hint": "copilot -p（非交互）",
+    },
+    "cursor-agent": {
+        "label": "Cursor Agent",
+        "bins": ["cursor-agent"],
+        "args": ["-p"],
+        "stdin": None,
+        "hint": "cursor-agent -p",
+    },
+    "aider": {
+        "label": "Aider",
+        "bins": ["aider"],
+        "args": ["--yes", "--no-auto-commits", "--message"],
+        "stdin": None,
+        "hint": "aider --message",
+    },
+    "goose": {
+        "label": "Goose",
+        "bins": ["goose"],
+        "args": ["run", "-t"],
+        "stdin": None,
+        "hint": "goose run -t",
+    },
+    "crush": {
+        "label": "Crush",
+        "bins": ["crush"],
+        "args": ["run"],
+        "stdin": None,
+        "hint": "crush run",
+    },
+    "droid": {
+        "label": "Factory Droid",
+        "bins": ["droid"],
+        "args": ["exec"],
+        "stdin": None,
+        "hint": "droid exec",
     },
 }
 
@@ -59,6 +129,86 @@ DSH_BOOTSTRAP_FILES = [
     "profiles/headless/package.json",
 ]
 
+_search_path_cache: tuple[float, str] | None = None
+
+
+def _extra_bin_dirs() -> list[Path]:
+    """Directories an agent CLI commonly installs into but Explorer PATH lacks."""
+    env = os.environ
+    home = Path.home()
+    dirs: list[Path] = []
+    if os.name == "nt":
+        raw = [
+            env.get("APPDATA", "") and Path(env["APPDATA"]) / "npm",
+            env.get("LOCALAPPDATA", "") and Path(env["LOCALAPPDATA"]) / "Programs",
+            env.get("LOCALAPPDATA", "") and Path(env["LOCALAPPDATA"]) / "Microsoft" / "WinGet" / "Links",
+            env.get("LOCALAPPDATA", "") and Path(env["LOCALAPPDATA"]) / "pnpm",
+            env.get("NVM_HOME", "") or None,
+            env.get("NVM_SYMLINK", "") or None,
+            env.get("ProgramFiles", "") and Path(env["ProgramFiles"]) / "nodejs",
+            env.get("ProgramFiles(x86)", "") and Path(env["ProgramFiles(x86)"]) / "nodejs",
+            env.get("ChocolateyInstall", "") and Path(env["ChocolateyInstall"]) / "bin",
+            home / ".local" / "bin",
+            home / ".bun" / "bin",
+            home / ".cargo" / "bin",
+            home / ".volta" / "bin",
+            home / "scoop" / "shims",
+        ]
+    else:
+        raw = [
+            home / ".local" / "bin",
+            home / ".bun" / "bin",
+            home / ".npm-global" / "bin",
+            home / ".cargo" / "bin",
+            home / ".volta" / "bin",
+            Path("/usr/local/bin"),
+            Path("/opt/homebrew/bin"),
+        ]
+    for item in raw:
+        if item:
+            dirs.append(Path(str(item)))
+    extra = env.get("YCFS_AGENT_SEARCH_DIRS", "")
+    for part in extra.split(os.pathsep):
+        if part.strip():
+            dirs.append(Path(part.strip()))
+    return dirs
+
+
+def _search_path() -> str:
+    """PATH plus common CLI install dirs, cached briefly."""
+    global _search_path_cache
+    now = time.monotonic()
+    if _search_path_cache and now - _search_path_cache[0] < 5:
+        return _search_path_cache[1]
+    parts: list[str] = []
+    seen: set[str] = set()
+    for item in os.environ.get("PATH", "").split(os.pathsep):
+        if item and os.path.normcase(item) not in seen:
+            seen.add(os.path.normcase(item))
+            parts.append(item)
+    for d in _extra_bin_dirs():
+        try:
+            if not d.is_dir():
+                continue
+        except OSError:
+            continue
+        key = os.path.normcase(str(d))
+        if key not in seen:
+            seen.add(key)
+            parts.append(str(d))
+    path = os.pathsep.join(parts)
+    _search_path_cache = (now, path)
+    return path
+
+
+def _find_binary(bins: list[str]) -> str | None:
+    path = _search_path()
+    for name in bins:
+        exe = shutil.which(name, path=path)
+        if exe:
+            return exe
+    return None
+
 
 def agent_ids() -> list[str]:
     return list(AGENT_DEFS.keys())
@@ -68,35 +218,27 @@ def _resolve(agent_id: str) -> dict | None:
     spec = AGENT_DEFS.get(agent_id)
     if not spec:
         return None
-    exe = shutil.which(spec["bin"])
+    exe = _find_binary(spec["bins"])
     return {**spec, "id": agent_id, "path": exe, "available": bool(exe)}
 
 
 def list_agents() -> list[dict]:
+    """Scan the host and return every known agent with its availability."""
     out = []
     for aid in AGENT_DEFS:
         r = _resolve(aid)
-        out.append({"id": aid, "label": r["label"], "available": r["available"], "hint": r["hint"], "path": r["path"] or ""})
+        out.append({
+            "id": aid,
+            "label": r["label"],
+            "available": r["available"],
+            "hint": r["hint"],
+            "path": r["path"] or "",
+        })
     return out
 
 
-def _sanitize_dsh_patch(path: Path) -> None:
-    """Drop Orca-managed hook blocks: the isolated home does not install them."""
-    try:
-        text = path.read_text(encoding="utf-8")
-    except OSError:
-        return
-    cleaned = re.sub(
-        r"# >>> orca-managed[^\n]*>>>.*?# <<< orca-managed[^\n]*<<<\s*",
-        "",
-        text,
-        flags=re.S,
-    )
-    if cleaned != text:
-        try:
-            path.write_text(cleaned, encoding="utf-8")
-        except OSError:
-            pass
+def detected_agents() -> list[dict]:
+    return [a for a in list_agents() if a["available"]]
 
 
 def _bootstrap_dsh_home(home: Path) -> None:
@@ -118,20 +260,49 @@ def _bootstrap_dsh_home(home: Path) -> None:
             shutil.copyfile(s, d)
         except OSError:
             continue
+
+
+def _sanitize_dsh_patch(path: Path) -> None:
+    """Drop Orca-managed hook blocks: the isolated home does not install them."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return
+    cleaned = re.sub(
+        r"# >>> orca-managed[^\n]*>>>.*?# <<< orca-managed[^\n]*<<<\s*",
+        "",
+        text,
+        flags=re.S,
+    )
+    if cleaned != text:
+        try:
+            path.write_text(cleaned, encoding="utf-8")
+        except OSError:
+            pass
+
+
+def _prepare_dsh_home() -> Path:
+    home = Path(os.environ.get("YCFS_AGENT_DSH_HOME", str(config.DATA_DIR / "agent-dsh-home"))).resolve()
+    home.mkdir(parents=True, exist_ok=True)
+    _bootstrap_dsh_home(home)
     _sanitize_dsh_patch(home / "cordis.patch.yml")
     _sanitize_dsh_patch(home / "profiles" / "headless" / "cordis.patch.yml")
+    return home
 
 
 def _env_for(agent_id: str) -> dict:
     env = os.environ.copy()
     if agent_id == "dsh":
-        home = Path(os.environ.get("YCFS_AGENT_DSH_HOME", str(config.DATA_DIR / "agent-dsh-home"))).resolve()
-        home.mkdir(parents=True, exist_ok=True)
-        _bootstrap_dsh_home(home)
+        home = _prepare_dsh_home()
         env["DSH_HOME"] = str(home)
         env["DSH_CUSTOMER_HOME"] = str(home)
         env.pop("YCFS_ENABLE_LOCAL_EXECUTION", None)
     return env
+
+
+def _flatten_prompt(text: str) -> str:
+    """cmd.exe truncates argv at newlines; keep one line for .cmd wrappers."""
+    return re.sub(r"\s*\r?\n\s*", " ", text).strip()
 
 
 def _command(agent_id: str, prompt: str) -> list[str] | None:
@@ -140,9 +311,16 @@ def _command(agent_id: str, prompt: str) -> list[str] | None:
         return None
     exe = r["path"]
     args = list(r["args"])
-    use_stdin = bool(r.get("stdin"))
-    args.append("-" if use_stdin else prompt)
+    mode = r.get("stdin")
+    if mode == "dash":
+        args.append("-")
+    elif mode == "pipe":
+        pass
+    else:
+        args.append(prompt)
     if os.name == "nt" and exe.lower().endswith((".cmd", ".bat")):
+        if mode is None:
+            args[-1] = _flatten_prompt(prompt)
         return ["cmd.exe", "/c", exe, *args]
     return [exe, *args]
 
@@ -163,7 +341,7 @@ async def stream_agent(agent_id: str, prompt: str, cwd: Path, timeout: int = 300
         yield {"type": "error", "data": f"Agent 不可用: {agent_id}"}
         return
     spec = AGENT_DEFS.get(agent_id, {})
-    use_stdin = bool(spec.get("stdin")) and cmd[-1] == "-"
+    use_stdin = spec.get("stdin") in ("dash", "pipe")
     cwd.mkdir(parents=True, exist_ok=True)
     proc = await asyncio.create_subprocess_exec(
         *cmd,

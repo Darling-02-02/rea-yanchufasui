@@ -38,7 +38,7 @@ export default function ChatView(props: Props) {
   const [runId, setRunId] = useState("");
   const [tick, setTick] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [model, setModel] = useState(session?.model || models[0]?.id || "group/smart-split");
+  const [model, setModel] = useState(session?.model || models[0]?.id || "dsh");
   const [compute, setCompute] = useState(session?.compute || "local");
   const [auto, setAuto] = useState(!!session?.agent_auto);
   const [skillOpen, setSkillOpen] = useState(false);
@@ -47,7 +47,7 @@ export default function ChatView(props: Props) {
 
   useEffect(() => {
     if (!session) return;
-    setModel(session.model || models[0]?.id || "group/smart-split");
+    setModel(session.model || models[0]?.id || "dsh");
     setCompute(session.compute || "local");
     setAuto(!!session.agent_auto);
   }, [session?.id, session?.model, session?.compute, session?.agent_auto, models]);

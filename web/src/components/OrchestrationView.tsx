@@ -19,15 +19,27 @@ export default function OrchestrationView({ notify }: { notify: (text: string, t
   const [running, setRunning] = useState(false);
   const [results, setResults] = useState<AgentResult[]>([]);
   const [runId, setRunId] = useState("");
+  const [showMissing, setShowMissing] = useState(false);
+
+  async function loadAgents(announce = false) {
+    try {
+      const r = await api<{ agents: AgentInfo[] }>("/api/agents");
+      setAgents(r.agents);
+      setSelected((prev) => {
+        if (prev.size) return prev;
+        return new Set(r.agents.filter((a) => a.available).slice(0, 2).map((a) => a.id));
+      });
+      if (announce) {
+        const n = r.agents.filter((a) => a.available).length;
+        notify(`已重新扫描：发现 ${n} 个本机 Agent`, "ok");
+      }
+    } catch (e: any) {
+      notify("加载 Agent 失败：" + (e?.message || String(e)), "bad");
+    }
+  }
 
   useEffect(() => {
-    api<{ agents: AgentInfo[] }>("/api/agents")
-      .then((r) => {
-        setAgents(r.agents);
-        const first = r.agents.filter((a) => a.available).slice(0, 2).map((a) => a.id);
-        setSelected(new Set(first));
-      })
-      .catch((e: any) => notify("加载 Agent 失败：" + (e?.message || String(e)), "bad"));
+    loadAgents();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -68,21 +80,31 @@ export default function OrchestrationView({ notify }: { notify: (text: string, t
     }
   }
 
+  const available = agents.filter((a) => a.available);
+  const visible = showMissing ? agents : available;
+  const missingCount = agents.length - available.length;
+
   return (
     <div className="page">
       <div className="page-head">
         <div>
           <h2>多 Agent 编排</h2>
-          <p className="muted">选择多个 Agent，按并行或串行方式执行同一个目标；串行时后一个 Agent 会看到前一个的输出。</p>
+          <p className="muted">工作台会自动扫描主机上已安装的 Agent CLI；选择多个 Agent，按并行或串行方式执行同一个目标，串行时后一个 Agent 会看到前一个的输出。</p>
         </div>
-        <span className="chip">{agents.filter((a) => a.available).length} / {agents.length} 可用</span>
+        <div className="row">
+          <button className="btn" onClick={() => loadAgents(true)}>重新识别</button>
+          <span className="chip">已识别 {available.length} 个本机 Agent</span>
+        </div>
       </div>
 
       <div className="card">
-        <div className="section-title">可用 Agent</div>
+        <div className="section-title">本机已发现的 Agent</div>
+        {available.length === 0 && (
+          <div className="banner bad-text">未在 PATH 中发现受支持的 Agent CLI。安装 dsh / codex / claude / opencode / qoder 等任一后点「重新识别」。</div>
+        )}
         <div className="agent-grid">
-          {agents.map((a) => (
-            <label key={a.id} className={"agent-card" + (selected.has(a.id) ? " on" : "") + (!a.available ? " off" : "")}>
+          {visible.map((a) => (
+            <label key={a.id} title={a.path || undefined} className={"agent-card" + (selected.has(a.id) ? " on" : "") + (!a.available ? " off" : "")}>
               <input type="checkbox" checked={selected.has(a.id)} disabled={!a.available} onChange={() => toggle(a.id)} />
               <span>
                 <b>{a.label}</b>
@@ -92,6 +114,11 @@ export default function OrchestrationView({ notify }: { notify: (text: string, t
             </label>
           ))}
         </div>
+        {missingCount > 0 && (
+          <button className="link-btn" style={{ marginTop: 8 }} onClick={() => setShowMissing((v) => !v)}>
+            {showMissing ? "收起未安装项" : `显示未安装的 ${missingCount} 个支持项`}
+          </button>
+        )}
 
         <div className="form-row" style={{ marginTop: 10 }}>
           <label>编排模式

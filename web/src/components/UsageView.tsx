@@ -65,13 +65,13 @@ export default function UsageView({ notify }: { notify: (text: string, type?: To
       <div className="page-head">
         <div>
           <h2>Agent 用量</h2>
-          <p className="muted">DSH / Codex / Claude / OpenCode 等 Agent 直接以本地 CLI 运行，这里记录调用与输出。</p>
+          <p className="muted">工作台自动识别本机已安装的 Agent CLI（DSH / Codex / Claude / Qoder / OpenCode 等），这里记录调用与输出。</p>
         </div>
         <button className="btn" onClick={load} disabled={loading}>{loading ? "刷新中…" : "刷新"}</button>
       </div>
 
       <div className="stat-grid">
-        <div className="stat-card"><span className="stat-k">Agent 运行时</span><b>{(data?.agents || []).filter((a) => a.available).length} / {(data?.agents || []).length} 可用</b><small>{(data?.agents || []).filter((a) => a.available).map((a) => a.label).join(" · ") || "未检测到"}</small></div>
+        <div className="stat-card"><span className="stat-k">已识别 Agent</span><b>{(data?.agents || []).filter((a) => a.available).length} 个</b><small>{(data?.agents || []).filter((a) => a.available).map((a) => a.label).join(" · ") || "未检测到"}</small></div>
         <div className="stat-card"><span className="stat-k">默认 Agent</span><b>{data?.default_agent || "dsh"}</b><small>可在设置中切换</small></div>
         <div className="stat-card"><span className="stat-k">记录调用</span><b>{totals.calls}</b><small>最近 100 条</small></div>
         <div className="stat-card"><span className="stat-k">Token 合计</span><b>{totals.prompt + totals.completion}</b><small>输入 {totals.prompt} · 输出 {totals.completion}</small></div>
