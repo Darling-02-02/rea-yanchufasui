@@ -6,6 +6,8 @@ desktop/**/obj/
 desktop/**/publish/
 desktop/dist-installer/
 desktop/install-test/
+dsh-external/
+*.user
 __pycache__/
 *.pyc
 .venv/
