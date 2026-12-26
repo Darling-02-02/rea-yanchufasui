@@ -10,14 +10,24 @@ export const THEMES: { id: ThemeId; label: string; hint: string }[] = [
 
 const KEY = "ycfs-theme";
 
+function isTheme(v: string | null): v is ThemeId {
+  return v === "dark" || v === "light" || v === "sunny" || v === "ocean" || v === "forest";
+}
+
 export function readTheme(): ThemeId {
   try {
+    // ?theme=sunny wins over the stored preference, so a link can show a theme.
+    const fromUrl = new URL(window.location.href).searchParams.get("theme");
+    if (isTheme(fromUrl)) {
+      localStorage.setItem(KEY, fromUrl);
+      return fromUrl;
+    }
     const v = localStorage.getItem(KEY);
-    if (v === "dark" || v === "light" || v === "sunny" || v === "ocean" || v === "forest") return v;
+    if (isTheme(v)) return v;
   } catch {
     /* ignore */
   }
-  return "dark";
+  return "sunny";
 }
 
 export function applyTheme(id: ThemeId) {
