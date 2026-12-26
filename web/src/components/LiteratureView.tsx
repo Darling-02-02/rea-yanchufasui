@@ -18,6 +18,7 @@ export default function LiteratureView({ notify, onSendToChat }: Props) {
   const [count, setCount] = useState(5);
   const [years, setYears] = useState("2023-2026");
   const [loading, setLoading] = useState(false);
+  const [pane, setPane] = useState<"literature" | "knowledge">("literature");
 
   async function loadProjects() {
     try {
@@ -132,12 +133,49 @@ export default function LiteratureView({ notify, onSendToChat }: Props) {
     <div className="page literature-page">
       <div className="page-head">
         <div>
-          <h2>文献速递</h2>
-          <p className="muted">接入真实 NCBI E-utilities：esearch → efetch → XML 解析 → 摘要级证据报告。点击原文可回 PubMed 复核。</p>
+          <h2>RAG 库速递</h2>
+          <p className="muted">文献检索与知识库检索增强：文献走真实 NCBI E-utilities，知识库为后续接入位。</p>
         </div>
-        <button className="btn" onClick={loadProjects}>刷新项目</button>
+        {pane === "literature" && <button className="btn" onClick={loadProjects}>刷新项目</button>}
       </div>
 
+      <div className="cat-chips" style={{ marginBottom: 10 }}>
+        <button className={"chip-btn" + (pane === "literature" ? " on" : "")} onClick={() => setPane("literature")}>文献</button>
+        <button className={"chip-btn" + (pane === "knowledge" ? " on" : "")} onClick={() => setPane("knowledge")}>知识库</button>
+      </div>
+
+      {pane === "knowledge" && (
+        <div className="two-col">
+          <div className="card">
+            <h3>知识库检索</h3>
+            <p className="muted">知识库接入位：后续可接入本地或云端向量库，对上传的文档做切片、向量化与检索增强，并把命中片段送入分析会话。</p>
+            <div className="form-row">
+              <label>知识库名称<input placeholder="如：实验室项目文档" disabled /></label>
+              <label>嵌入模型
+                <select disabled>
+                  <option>bge-m3</option>
+                  <option>text-embedding-3-large</option>
+                  <option>自定义</option>
+                </select>
+              </label>
+            </div>
+            <label>文档目录<input placeholder="接入后从会话工作区或指定目录导入" disabled /></label>
+            <div className="row">
+              <button className="btn primary" disabled>接入知识库（待实现）</button>
+              <span className="chip">待接入</span>
+            </div>
+          </div>
+          <div className="card">
+            <h3>预留能力</h3>
+            <div className="report-block"><div className="k">文档入库</div><div className="v">PDF / Markdown / TXT / DOCX 解析、切片与元数据。</div></div>
+            <div className="report-block"><div className="k">向量检索</div><div className="v">相似度召回、重排与引用来源回溯。</div></div>
+            <div className="report-block"><div className="k">RAG 注入</div><div className="v">把命中片段按 token 预算注入 Agent 上下文。</div></div>
+            <div className="report-block boundary"><div className="k">当前边界</div><div className="v">此页只是占位，不会上传或索引任何文件；文献页功能不受影响。</div></div>
+          </div>
+        </div>
+      )}
+
+      {pane === "literature" && (
       <div className="lit-layout">
         <div className="lit-left">
           <div className="card">
@@ -216,6 +254,7 @@ export default function LiteratureView({ notify, onSendToChat }: Props) {
           </div>
         </div>
       </div>
+      )}
     </div>
   );
 }

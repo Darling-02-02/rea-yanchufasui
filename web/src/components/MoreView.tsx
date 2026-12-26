@@ -25,7 +25,7 @@ export default function MoreView({ notify }: { notify: (text: string, type?: Toa
           </div>
         ))}
       </div>
-      <div className="banner">已实现：会话、技能、环境、代码者/Notebook、文件、文献速递（PubMed）、任务、bit、设置/提示词、账号。</div>
+      <div className="banner">已实现：会话、技能、环境、代码者/Notebook、文件、RAG库速递（文献 + 知识库接入位）、任务、bit、设置/提示词、账号。</div>
     </div>
   );
 }

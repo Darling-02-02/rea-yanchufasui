@@ -145,10 +145,10 @@ export const PLUGINS: WorkbenchPlugin[] = [
   },
   {
     id: "literature",
-    label: "文献速递",
+    label: "RAG库速递",
     icon: "▦",
     order: 60,
-    description: "真实 PubMed 检索与摘要级证据报告",
+    description: "文献检索与知识库（RAG）接入位",
     render: (c: PluginCtx) => <LiteratureView notify={c.notify} onSendToChat={c.sendToChat} />,
   },
   {
