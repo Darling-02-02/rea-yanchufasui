@@ -18,7 +18,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import agents, auth, config, db, llm, mcp_manager, pubmed, sandbox
+from . import agents, auth, config, db, llm, mcp_manager, pubmed, sandbox, ssh_manager
 
 app = FastAPI(title=config.APP_NAME, version=config.APP_VERSION)
 
@@ -880,6 +880,59 @@ def delete_env(env_id: str, user=Depends(auth.current_user), conn=Depends(get_co
     conn.execute("DELETE FROM envs WHERE id=?", (env_id,))
     conn.commit()
     return {"ok": True}
+
+
+# --------------------------------------------------------------------------
+# SSH hosts
+# --------------------------------------------------------------------------
+@app.get("/api/ssh/hosts")
+def ssh_hosts(user=Depends(auth.current_user), conn=Depends(get_conn)):
+    return {"ok": True, **ssh_manager.list_hosts(conn)}
+
+
+@app.post("/api/ssh/hosts")
+def ssh_add_host(payload: dict = Body(...), user=Depends(auth.current_user), conn=Depends(get_conn)):
+    try:
+        host = ssh_manager.add_host(conn, payload)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return {"ok": True, "host": host}
+
+
+@app.delete("/api/ssh/hosts/{host_id}")
+def ssh_delete_host(host_id: str, user=Depends(auth.current_user), conn=Depends(get_conn)):
+    if not ssh_manager.delete_host(conn, host_id):
+        raise HTTPException(status_code=404, detail="主机不存在（~/.ssh/config 中的条目请直接改配置文件）")
+    return {"ok": True}
+
+
+@app.post("/api/ssh/test")
+async def ssh_test(payload: dict = Body(...), user=Depends(auth.current_user), conn=Depends(get_conn)):
+    host_id = str(payload.get("id") or "").strip()
+    if not host_id:
+        raise HTTPException(status_code=400, detail="id 不能为空")
+    try:
+        return await ssh_manager.test_host(conn, host_id)
+    except KeyError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"连接失败: {e}")
+
+
+@app.post("/api/ssh/exec")
+async def ssh_exec(payload: dict = Body(...), user=Depends(auth.current_user), conn=Depends(get_conn)):
+    host_id = str(payload.get("id") or "").strip()
+    command = str(payload.get("command") or "").strip()
+    if not host_id or not command:
+        raise HTTPException(status_code=400, detail="id 和 command 不能为空")
+    try:
+        return await ssh_manager.exec_host(conn, host_id, command, int(payload.get("timeout") or 60))
+    except KeyError as e:
+        raise HTTPException(status_code=404, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"远程执行失败: {e}")
 
 
 # --------------------------------------------------------------------------

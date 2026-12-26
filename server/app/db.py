@@ -109,6 +109,15 @@ CREATE TABLE IF NOT EXISTS envs (
   status TEXT NOT NULL DEFAULT 'ready',
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS ssh_hosts (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  host TEXT NOT NULL,
+  port INTEGER NOT NULL DEFAULT 22,
+  username TEXT NOT NULL DEFAULT '',
+  identity_file TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS tasks (
   id TEXT PRIMARY KEY,
   user_id INTEGER NOT NULL,

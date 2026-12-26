@@ -48,6 +48,8 @@ npm run dev   # http://127.0.0.1:5173/ ，/api 代理到 8000
 技能：软件内置从原站公共技能库完整抓取的 **2436 条生信技能**（17 个分类，基因组与变异 / 单细胞与空间 / 转录组与表达 / 蛋白质与结构 / 药物发现 / 临床与医学 / 文献写作等），全部可直接挂载，不分免费/收费；内置技能只读，可「另存为我的」再改。
 
 MCP：内置标准 stdio MCP 服务，提供 17 个生信工具（PubMed、GEO、Ensembl、MyGene、UniProt、PDB、AlphaFold、KEGG、Reactome、STRING、g:Profiler、ClinicalTrials、Europe PMC、InterPro）。可在「MCP」页直接调用；DSH / Claude 启动时自动挂载。外部 MCP 可通过数据目录的 `mcp-servers.json` 追加。
+
+SSH：环境页可自动读取 `~/.ssh/config` 并手动添加 SSH 主机，使用本机密钥 / ssh-agent 测试连接和远程执行命令（不保存密码）。
 详见 [`05-真实复刻系统.md`](05-真实复刻系统.md)。
 
 ### C. Windows 桌面客户端（原生 WebView2 安装包）
